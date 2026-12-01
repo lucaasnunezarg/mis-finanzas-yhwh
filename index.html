@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-aLpINnxWC3QZY3F8h7oBwhTpJr70jhiWBFcOoxAaocI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qPWWf5JRcs0w+7lrxmLqtNRUjvdxOR7mjsGIBqEYzO4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -975,6 +975,20 @@ W.pasa=(full)=>{const L=ingresosP(PD()),by={};
   const rows=Object.values(by).sort((a,b)=>a.pg.localeCompare(b.pg,'es')||a.mo.localeCompare(b.mo)),tot={ARS:0,USD:0};rows.forEach(x=>tot[x.mo]+=x.t);
   const row=x=>`<div class="tr" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.pg)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${x.n} ${x.n===1?'venta':'ventas'} · bruto ${AM(money(x.b,x.mo))}${x.c>0?' − comisión '+AM(money(x.c,x.mo)):''}</span></span><span class="r"><b>${AM(money(x.t,x.mo))}</b></span></div>`;
   return `<div class="card">${hdr('Ventas por pasarela y moneda',eyeBtn('pasa'))}${rows.length?`<small>Lo que queda después de comisiones, por pasarela y moneda</small><div class="tb" style="margin-top:8px">${rows.map(row).join('')}${['ARS','USD'].filter(m=>rows.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('')}</div>`:empty('Sin ingresos en este período')}</div>`};
+/* rendimiento de tiendas: por tienda y moneda, cuánto ingresó (neto, con upsells), cuántas ventas (pedidos = filas front o sin oferta) y cuántos upsell (solo ingresos "Venta <tienda>") */
+function tiendasDe(L){const by={};
+  L.filter(r=>/^\s*venta\s/i.test(String(r.descripcion||''))&&ofertaDe(r)).forEach(r=>{const t=ofertaDe(r),mo=(r.moneda||'USD')==='ARS'?'ARS':'USD',k=tstKey(t)+'|'+mo,x=by[k]||(by[k]={t,mo,n:0,f:0,u:0,d:0,ob:0,b:0,c:0,v:0});
+    const o=String(r.oferta||'').trim().toLowerCase();x.n++;if(o==='upsell')x.u++;else if(o==='downsell')x.d++;else if(/^order\s*bump$/.test(o))x.ob++;else x.f++;
+    x.b+=brutoDe(r);x.c+=comisionDe(r);x.v+=netoIng(r)});
+  return Object.values(by).sort((a,b)=>(a.mo===b.mo?0:a.mo==='USD'?-1:1)||b.v-a.v||a.t.localeCompare(b.t,'es'))}
+W.tien=(full)=>{const R=tiendasDe(ingresosP(PD())),tot={ARS:0,USD:0};R.forEach(x=>tot[x.mo]+=x.v);
+  const pl=(n,s,p)=>n+' '+(n===1?s:p),
+  sub=x=>pl(x.f,'venta','ventas')+' · '+x.u+' upsell'+(x.d?' · '+x.d+' downsell':'')+(x.ob?' · '+x.ob+' order bump':''),
+  row=x=>`<div class="tr" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.t)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${esc(sub(x))}</span></span><span class="r"><b>${AM(money(x.v,x.mo))}</b></span></div>`,
+  det=(a,b)=>`<div class="tr" style="--c:1fr auto"><span class="d sm2">${esc(a)}</span><span class="r">${b}</span></div>`,
+  blk=x=>row(x)+det('Ingresó (neto)',AM(money(x.v,x.mo)))+det('Bruto',AM(money(x.b,x.mo)))+det('Comisiones',AM(money(x.c,x.mo)))+det('Ventas (pedidos)',x.f)+det('Upsell',x.u)+(x.d?det('Downsell',x.d):'')+(x.ob?det('Order bump',x.ob):'')+det('Ticket promedio',x.f>0?AM(money(x.v/x.f,x.mo)):'—')+det('Tasa de upsell',x.f>0?(Math.round(x.u/x.f*1000)/10).toLocaleString('es-AR')+' %':'—'),
+  tt=['ARS','USD'].filter(m=>R.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('');
+  return `<div class="card">${hdr('Rendimiento de tiendas',eyeBtn('tien'),'tien')}${R.length?`<small>Lo que ingresó cada tienda, después de comisiones</small><div class="tb" style="margin-top:8px">${lim(R,full,4).map(full?blk:row).join('')}${tt}</div>${moreRow(R.length,4,'tien',full)}`:empty('Sin ventas de tiendas en este período')}</div>`};
 /* ---- egresos ---- */
 W.heroE=()=>{const P=PD(),L=egresosP(P),t=sumV(L,vEgr);const[pg,n]=cnt(L);
   return `<div class="card hl"><div class="ch"><span class="t">${heroTitle('EGRESOS',P)}</span>${eyeBtn('all')}</div>${BIG(t,'heroE')}<div class="sub">${AS(t)||''}${AS(t)?' · ':''}${pg} de ${n} pagados</div>
@@ -1094,12 +1108,12 @@ W.deuMov=(full)=>{const P=PD(),L=pagosP(P),pg=pagadoP(P);
   return `<div class="card">${hdr('Pagos y movimientos',addBtn('payDeu','','Registrar','wh'),'deuMov')}${L.length?`<div class="tb">${lim(L,full,8).map(rowMov).join('')}<div class="tr tot" style="--c:1fr auto"><span>PAGADO</span><span class="r">${AA(pg,'usd')}</span></div></div>${moreRow(L.length,8,'deuMov',full)}`:empty('Sin pagos en este período')}</div>`};
 /* ===== registro de widgets por sección ===== */
 const TITLES={hero:'Balance',cot:'Cotización USD',cIng:'Ingresos (total)',cEgr:'Egresos (total)',pend:'Qué me queda pagar',dist:'Distribución de egresos',evo:'Evolución mensual',acum:'Evolución diaria',lIng:'Lista de ingresos',lEgr:'Lista de egresos',rec:'Recurrentes',saR:'Saldos',deR:'Préstamos y deudas',
- heroI:'Lo que ganaste',porOferta:'Ingresos por oferta',porMercado:'Ingresos por mercado',pasa:'Ventas por pasarela y moneda',mov:'Movimientos',diaI:'Ingresos por día',heroE:'Egresos',listaE:'Egresos del período',tst:'Testeos (aparte del total)',
+ heroI:'Lo que ganaste',porOferta:'Ingresos por oferta',porMercado:'Ingresos por mercado',pasa:'Ventas por pasarela y moneda',tien:'Rendimiento de tiendas',mov:'Movimientos',diaI:'Ingresos por día',heroE:'Egresos',listaE:'Egresos del período',tst:'Testeos (aparte del total)',
  heroA:'Total saldos',saL:'Cuentas y saldos',saH:'Historial de saldos',heroD:'Actual préstamos/deudas',dch:'Actual vs total',dD:'Deudas',dP:'Préstamos',dA:'Actual',dT:'Total',heroP:'Pagado en el período',deuEvo:'Deuda mes a mes',deuMov:'Pagos y movimientos'};
 function sectionWidgets(sec){
   const mk=a=>a.map(x=>({id:x[0],d:x[1],m:x[2],r:W[x[0]]}));
   if(sec==='resumen')return mk([['hero','L','F'],['cot','S','F'],['cIng','M','S'],['cEgr','M','S'],['pend','M','F'],['dist','M','F'],['evo','M','F'],['acum','M','F'],['lIng','M','F'],['lEgr','M','F'],['rec','M','F'],['saR','M','F'],['deR','M','F']]);
-  if(sec==='ingresos')return mk([['heroI','L','F'],['cot','S','F'],['porOferta','M','F'],['porMercado','M','F'],['pasa','F','F'],['mov','F','F'],['acum','F','F'],['evo','F','F']]);
+  if(sec==='ingresos')return mk([['heroI','L','F'],['cot','S','F'],['porOferta','M','F'],['porMercado','M','F'],['pasa','F','F'],['tien','F','F'],['mov','F','F'],['acum','F','F'],['evo','F','F']]);
   if(sec==='egresos')return mk([['heroE','L','F'],['cot','S','F'],['pend','M','F'],['rec','M','F'],['listaE','F','F'],['tst','M','F'],['dist','M','F'],['acum','F','F'],['evo','F','F']]);
   if(sec==='saldos')return mk([['heroA','F','F'],['saL','M','F'],['saH','M','F']]);
   if(sec==='deudas')return mk([['heroP','M','F'],['heroD','M','F'],['deuEvo','F','F'],['deuMov','F','F'],['dD','M','F'],['dP','M','F'],['dch','M','F'],['dA','M','F'],['dT','M','F']]);

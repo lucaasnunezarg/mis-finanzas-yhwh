@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-qPWWf5JRcs0w+7lrxmLqtNRUjvdxOR7mjsGIBqEYzO4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C4I5PMHTCROU/L+8U/hmMYaA8u3l0JJ8dTB8SAtJ+8g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -118,6 +118,7 @@ body.hide-all .amt,.hideme .amt{filter:blur(9px);user-select:none}
 .tb{display:flex;flex-direction:column}
 .tr{display:grid;grid-template-columns:var(--c,1fr 90px);gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #15151f;font-size:13px;border-radius:10px}
 .tr:last-child{border-bottom:0}
+.tr[hidden],.empty[hidden]{display:none}
 .tr.th{font-size:10px;letter-spacing:1px;color:var(--mut);font-weight:700;text-transform:uppercase;padding-top:0}
 .tr .r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tr .ed{display:none!important}
@@ -976,6 +977,7 @@ W.pasa=(full)=>{const L=ingresosP(PD()),by={};
   const row=x=>`<div class="tr" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.pg)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${x.n} ${x.n===1?'venta':'ventas'} · bruto ${AM(money(x.b,x.mo))}${x.c>0?' − comisión '+AM(money(x.c,x.mo)):''}</span></span><span class="r"><b>${AM(money(x.t,x.mo))}</b></span></div>`;
   return `<div class="card">${hdr('Ventas por pasarela y moneda',eyeBtn('pasa'))}${rows.length?`<small>Lo que queda después de comisiones, por pasarela y moneda</small><div class="tb" style="margin-top:8px">${rows.map(row).join('')}${['ARS','USD'].filter(m=>rows.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('')}</div>`:empty('Sin ingresos en este período')}</div>`};
 /* rendimiento de tiendas: por tienda y moneda, cuánto ingresó (neto, con upsells), cuántas ventas (pedidos = filas front o sin oferta) y cuántos upsell (solo ingresos "Venta <tienda>") */
+const nrmQ=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
 function tiendasDe(L){const by={};
   L.filter(r=>/^\s*venta\s/i.test(String(r.descripcion||''))&&ofertaDe(r)).forEach(r=>{const t=ofertaDe(r),mo=(r.moneda||'USD')==='ARS'?'ARS':'USD',k=tstKey(t)+'|'+mo,x=by[k]||(by[k]={t,mo,n:0,f:0,u:0,d:0,ob:0,b:0,c:0,v:0});
     const o=String(r.oferta||'').trim().toLowerCase();x.n++;if(o==='upsell')x.u++;else if(o==='downsell')x.d++;else if(/^order\s*bump$/.test(o))x.ob++;else x.f++;
@@ -984,11 +986,12 @@ function tiendasDe(L){const by={};
 W.tien=(full)=>{const R=tiendasDe(ingresosP(PD())),tot={ARS:0,USD:0};R.forEach(x=>tot[x.mo]+=x.v);
   const pl=(n,s,p)=>n+' '+(n===1?s:p),
   sub=x=>pl(x.f,'venta','ventas')+' · '+x.u+' upsell'+(x.d?' · '+x.d+' downsell':'')+(x.ob?' · '+x.ob+' order bump':''),
-  row=x=>`<div class="tr" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.t)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${esc(sub(x))}</span></span><span class="r"><b>${AM(money(x.v,x.mo))}</b></span></div>`,
-  det=(a,b)=>`<div class="tr" style="--c:1fr auto"><span class="d sm2">${esc(a)}</span><span class="r">${b}</span></div>`,
-  blk=x=>row(x)+det('Ingresó (neto)',AM(money(x.v,x.mo)))+det('Bruto',AM(money(x.b,x.mo)))+det('Comisiones',AM(money(x.c,x.mo)))+det('Ventas (pedidos)',x.f)+det('Upsell',x.u)+(x.d?det('Downsell',x.d):'')+(x.ob?det('Order bump',x.ob):'')+det('Ticket promedio',x.f>0?AM(money(x.v/x.f,x.mo)):'—')+det('Tasa de upsell',x.f>0?(Math.round(x.u/x.f*1000)/10).toLocaleString('es-AR')+' %':'—'),
+  tq=full?nrmQ(S.tienQ||''):'',ta=x=>{if(!full)return '';const n=nrmQ(x.t);return ` data-tq="${esc(n)}"${tq&&!n.includes(tq)?' hidden':''}`},
+  row=x=>`<div class="tr"${ta(x)} style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.t)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${esc(sub(x))}</span></span><span class="r"><b>${AM(money(x.v,x.mo))}</b></span></div>`,
+  det=(a,b,x)=>`<div class="tr"${x?ta(x):''} style="--c:1fr auto"><span class="d sm2">${esc(a)}</span><span class="r">${b}</span></div>`,
+  blk=x=>{const d=(a,b)=>det(a,b,x);return row(x)+d('Ingresó (neto)',AM(money(x.v,x.mo)))+d('Bruto',AM(money(x.b,x.mo)))+d('Comisiones',AM(money(x.c,x.mo)))+d('Ventas (pedidos)',x.f)+d('Upsell',x.u)+(x.d?d('Downsell',x.d):'')+(x.ob?d('Order bump',x.ob):'')+d('Ticket promedio',x.f>0?AM(money(x.v/x.f,x.mo)):'—')+d('Tasa de upsell',x.f>0?(Math.round(x.u/x.f*1000)/10).toLocaleString('es-AR')+' %':'—')},
   tt=['ARS','USD'].filter(m=>R.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('');
-  return `<div class="card">${hdr('Rendimiento de tiendas',eyeBtn('tien'),'tien')}${R.length?`<small>Lo que ingresó cada tienda, después de comisiones</small><div class="tb" style="margin-top:8px">${lim(R,full,4).map(full?blk:row).join('')}${tt}</div>${moreRow(R.length,4,'tien',full)}`:empty('Sin ventas de tiendas en este período')}</div>`};
+  return `<div class="card">${hdr('Rendimiento de tiendas',eyeBtn('tien'),'tien')}${R.length?`<small>Lo que ingresó cada tienda, después de comisiones${full?'. Los totales son de todo el período':''}</small>${full?`<div class="fl" style="margin:8px 0 0"><input type="search" data-a="tienQ" enterkeyhint="search" aria-label="Buscar tienda" placeholder="Buscar tienda" maxlength="80" autocomplete="off" value="${esc(S.tienQ||'')}"></div>`:''}<div class="tb" style="margin-top:8px">${lim(R,full,4).map(full?blk:row).join('')}${full?`<div class="empty" data-tqe${!tq||R.some(x=>nrmQ(x.t).includes(tq))?' hidden':''}>Ninguna tienda coincide</div>`:''}${tt}</div>${moreRow(R.length,4,'tien',full)}`:empty('Sin ventas de tiendas en este período')}</div>`};
 /* ---- egresos ---- */
 W.heroE=()=>{const P=PD(),L=egresosP(P),t=sumV(L,vEgr);const[pg,n]=cnt(L);
   return `<div class="card hl"><div class="ch"><span class="t">${heroTitle('EGRESOS',P)}</span>${eyeBtn('all')}</div>${BIG(t,'heroE')}<div class="sub">${AS(t)||''}${AS(t)?' · ':''}${pg} de ${n} pagados</div>
@@ -1217,7 +1220,7 @@ ACT.wreset=()=>ask('¿Volver al orden y tamaños originales de esta pantalla?','
 function moreHTML(it){FULLR=true;let h='';try{h=it.def.r(true)}catch(e){h='<div class="empty">Error al mostrar la lista</div>'}FULLR=false;
   return `<div class="mhead"><span class="t">${esc(wTitle(it.def))}</span><button class="ib sm" data-a="closeM" aria-label="Cerrar">${I('x')}</button></div>`+h}
 function refreshMore(){if(!MORE)return;const m=$('#modal');if(!m.classList.contains('on'))return;const it=getLayout(S.sec).find(i=>i.id===MORE),sh=m.querySelector('.sheet');if(!it||!sh)return;const st=sh.scrollTop;morph(sh,'<div class="grab"></div>'+moreHTML(it));if(sh.scrollTop!==st)sh.scrollTop=st;afterRender(sh)}
-ACT.more=p=>{const it=getLayout(S.sec).find(i=>i.id===p);if(!it)return;FULLR=true;modal(moreHTML(it),true);FULLR=false;MORE=p;afterRender($('#modal'))};
+ACT.more=p=>{if(p==='tien')S.tienQ='';const it=getLayout(S.sec).find(i=>i.id===p);if(!it)return;FULLR=true;modal(moreHTML(it),true);FULLR=false;MORE=p;afterRender($('#modal'))};
 ACT.closeM=()=>closeModal();
 ACT.mas=()=>modal(`<h2>Más</h2><div class="tb"><button class="nv" data-a="go" data-p="deudas">${I('deudas')}Deudas</button><button class="nv" data-a="go" data-p="ajustes">${I('ajustes')}Ajustes</button><button class="nv" data-a="lockNow">${I('lock')}Bloquear ahora</button></div>`);
 ACT.per=p=>{S.per={...periodos()[+p]};LS.set('per',S.per);if(!vt(()=>render()))fadeView()};
@@ -1372,6 +1375,9 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('fab-o
   const b=e.target.closest('[data-a]');
   if(!b){const rt=e.target.closest('[data-rt]');if(rt&&!S.edit&&!e.target.closest('input,select,textarea,a')){const f=ACT[rt.dataset.rt];if(f)f(rt.dataset.p,rt)}return}
   const f=ACT[b.dataset.a];if(f){e.preventDefault();f(b.dataset.p,b)}else if(typeof ACT2!=='undefined'&&ACT2[b.dataset.a])ACT2[b.dataset.a](b.dataset.p,b)});
+
+document.addEventListener('input',e=>{const t=e.target;if(!t.dataset||t.dataset.a!=='tienQ')return;S.tienQ=t.value;const q=nrmQ(S.tienQ),r=t.closest('.card')||document;let n=0;
+  r.querySelectorAll('[data-tq]').forEach(el=>{const h=!!q&&!el.dataset.tq.includes(q);el.hidden=h;if(!h&&el.dataset.tq)n++});const em=r.querySelector('[data-tqe]');if(em)em.hidden=!q||n>0});
 
 /* ===== Ajustes ===== */
 const ACT2={};

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C4I5PMHTCROU/L+8U/hmMYaA8u3l0JJ8dTB8SAtJ+8g='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+GZaS1Utkesv0998jUNS0IVHD/uOtUWraPjXXAvnzYI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -453,7 +453,8 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const nf0=new Intl.NumberFormat('es-AR',{maximumFractionDigits:0}),nf2=new Intl.NumberFormat('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const ars=n=>(n<0?'-':'')+'$'+nf0.format(Math.abs(Math.round(n)));
 const usd=n=>(n<0?'-':'')+'US$ '+nf2.format(Math.abs(n));
-const money=(n,c)=>c==='USD'?usd(n):ars(n);
+const eur=n=>(n<0?'-':'')+'€ '+nf2.format(Math.abs(n));
+const money=(n,c)=>c==='USD'?usd(n):c==='EUR'?eur(n):ars(n);
 const AM=h=>`<span class="amt">${h}</span>`;
 const uid=()=>'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const reduced=()=>matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -586,7 +587,23 @@ const egrAll=()=>egrRaw().filter(r=>!esTest(r));
 function cotOf(mes){const c=D('Cotizaciones');const r=c.find(x=>x.mes===mes);if(r&&+r.usd)return+r.usd;
   const s=c.filter(x=>+x.usd).sort((a,b)=>a.mes<b.mes?1:-1);const p=s.find(x=>x.mes<mes)||s[s.length-1];return p?+p.usd:1500}
 const cotSet=mes=>{const r=D('Cotizaciones').find(x=>x.mes===mes);return !!(r&&+r.usd)};
-function conv(monto,cur,mes){monto=+monto||0;const c=cotOf(mes);return cur==='USD'?{usd:monto,ars:monto*c}:{usd:monto/c,ars:monto}}
+/* euros: se guardan en euros y se pasan a dólares con el cambio de cada fila (tasa=<USD por 1 EUR> en notas); sin cambio propio, el último conocido (la cotización de esta sesión, o la de la fila EUR más reciente) y, si no hay ninguno, 1,08 */
+const EUR_DEF=1.08;
+const eurOk=v=>Number.isFinite(+v)&&+v>0&&+v<100;
+const EURC={v:0,p:null,k:'',u:0};
+function eurUlt(){if(eurOk(EURC.v))return+EURC.v;const k=D('Ingresos').length+':'+D('Egresos').length;if(EURC.k===k&&EURC.u)return EURC.u;
+  let best=null;[...D('Ingresos'),...D('Egresos')].forEach(r=>{if(r.moneda==='EUR'){const t=notaVal(r,'tasa');if(eurOk(t)&&(!best||String(r.fecha)>best.f))best={f:String(r.fecha),t}}});
+  EURC.k=k;EURC.u=best?best.t:EUR_DEF;return EURC.u}
+const tasaDe=r=>{if(!r||r.moneda!=='EUR')return 0;const t=notaVal(r,'tasa');return eurOk(t)?t:eurUlt()};
+/* pide el cambio del día al servidor (solo lectura, solo al elegir EUR en un formulario); una vez por sesión: si falla, devuelve 0 y se puede escribir a mano */
+function pedirCotiza(){if(eurOk(EURC.v))return Promise.resolve(+EURC.v);if(EURC.p)return EURC.p;if(!CFG.url)return Promise.resolve(0);
+  EURC.p=apiPost({op:'cotiza'}).then(r=>{EURC.p=null;if(r&&r.ok&&esYHWH(r)&&eurOk(r.eur)){EURC.v=+r.eur;return EURC.v}return 0}).catch(()=>{EURC.p=null;return 0});return EURC.p}
+const RE_TASA=/\btasa=[0-9]+(?:[.][0-9]+)?/;
+const conTasa=(n,t)=>{n=String(n||'');const s='tasa='+(+t).toFixed(6);return RE_TASA.test(n)?n.replace(RE_TASA,s):(n?n+' | ':'')+s};
+const sinTasa=n=>String(n||'').replace(/\s*\|?\s*\btasa=[0-9]+(?:[.][0-9]+)?/,'').replace(/^\s*\|\s*/,'').trim();
+/* nota de una fila generada sola (recurrentes, duplicar mes) en euros */
+const notaTasa=m=>m==='EUR'?{notas:conTasa('',eurUlt())}:{};
+function conv(monto,cur,mes,tasa){monto=+monto||0;const c=cotOf(mes);if(cur==='EUR'){const u=monto*(eurOk(tasa)?+tasa:eurUlt());return{usd:u,ars:u*c}}return cur==='USD'?{usd:monto,ars:monto*c}:{usd:monto/c,ars:monto}}
 const isPaid=e=>Number(e.pagado)===1;
 const cnt=L=>[L.filter(isPaid).length,L.length];
 const monedaOpts=(first)=>first==='ARS'?['ARS','USD']:['USD','ARS'];
@@ -601,17 +618,20 @@ const COM_DEF=[{o:'impultienda',m:'ARS',p:6.19,f:0},{o:'stripe',m:'USD',p:5.4,f:
 const comis=()=>{const a=cfg('comisiones',null),base=Array.isArray(a)?a:[];return [...base,...COM_DEF.filter(d=>!base.some(b=>b.o===d.o&&b.m===d.m))]};
 /* nombres de las pasarelas y monedas para el desglose */
 const PASARELA={impultienda:'Mercado Pago',stripe:'Stripe',whop:'Whop',paypal:'PayPal',impulpay:'Whop'};
-const MONEDA_N={ARS:'Pesos',USD:'Dólares'};
-const comRule=r=>{const o=String(r.origen||'').toLowerCase();return comis().find(c=>c.o===o&&c.m===(r.moneda||'USD'))};
+const MONEDA_N={ARS:'Pesos',USD:'Dólares',EUR:'Euros'};
+/* moneda de una fila para agrupar: ARS, EUR o USD (lo demás cuenta como dólares) */
+const monN=r=>{const m=r.moneda;return m==='ARS'||m==='EUR'?m:'USD'};
+/* una fila en euros usa la regla de su pasarela como si fuera en dólares (mismo % y fijo) */
+const comRule=r=>{const o=String(r.origen||'').toLowerCase(),mo=r.moneda==='EUR'?'USD':(r.moneda||'USD');return comis().find(c=>c.o===o&&c.m===mo)};
 /* ventas ya NETAS: Impultienda (UTMIFLOW) informa las ventas con la comisión descontada. Se cargan con notas "Neto ... | bruto=49.00 | comision=3.15" y la app no vuelve a descontar nada */
 const esNeto=r=>/^\s*neto\b/i.test(String(r.notas||''));
 const notaVal=(r,k)=>{const m=new RegExp('\\b'+k+'=([0-9]+(?:[.][0-9]+)?)').exec(String(r.notas||''));return m?+m[1]:null};
 const comisionDe=r=>{if(esNeto(r)){const c=notaVal(r,'comision');return c==null?0:c}const c=comRule(r);if(!c)return 0;const m=+r.monto||0;return Math.round(Math.min(m,Math.max(0,m*(+c.p||0)/100+(+c.f||0)))*100)/100};
 const brutoDe=r=>esNeto(r)?(notaVal(r,'bruto')!=null?notaVal(r,'bruto'):(+r.monto||0)+comisionDe(r)):(+r.monto||0);
 const netoIng=r=>esNeto(r)?(+r.monto||0):(+r.monto||0)-comisionDe(r);
-const vIng=r=>conv(netoIng(r),r.moneda||'USD',mesDe(r));
+const vIng=r=>conv(netoIng(r),r.moneda||'USD',mesDe(r),tasaDe(r));
 /* los totales de egresos suman solo lo que ya está pagado: lo que figura en "Qué me queda pagar" no suma hasta que lo marcás */
-const vEgrA=r=>conv(r.monto,r.moneda||'USD',mesDe(r));
+const vEgrA=r=>conv(r.monto,r.moneda||'USD',mesDe(r),tasaDe(r));
 const vEgr=r=>isPaid(r)?vEgrA(r):Z();
 /* muestra un valor {usd,ars} según el selector Todo/USD/ARS. main = moneda principal cuando es "Todo" (por defecto la de la cuenta) */
 function A(v,main){const m=S.cur==='todo'?(main||mainC()):S.cur;return m==='usd'?usd(v.usd):ars(v.ars)}
@@ -730,16 +750,20 @@ function form({title,fields,ok='Guardar',onOk,onDel,extra}){
     if(f.t==='select')inp=`<select id="f_${f.k}" name="${f.k}">${f.opts.map(o=>{const ov=typeof o==='object'?o.v:o,ol=typeof o==='object'?o.l:o;return `<option value="${esc(ov)}" ${String(ov)===String(v)?'selected':''}>${esc(ol)}</option>`}).join('')}</select>`;
     else if(f.t==='textarea')inp=`<textarea id="f_${f.k}" name="${f.k}" rows="3" maxlength="300" placeholder="${esc(f.ph||'')}">${esc(v)}</textarea>`;
     else inp=`<input id="f_${f.k}" name="${f.k}" type="${f.t==='number'?'text':f.t||'text'}" maxlength="${f.t==='number'?20:200}" ${f.t==='number'?'inputmode="decimal"':''} ${f.t==='date'?'':'enterkeyhint="done"'} autocomplete="off" ${f.list?`list="dl_${f.k}"`:''} value="${esc(v)}" placeholder="${esc(f.ph||'')}">${f.list?`<datalist id="dl_${f.k}">${f.list.map(o=>`<option value="${esc(o)}">`).join('')}</datalist>`:''}`;
-    return `<div class="fl"><label for="f_${f.k}">${esc(f.l)}</label>${inp}</div>`});
+    const oc=f.si?(fields.find(x=>x.k===f.si.k)||{}).v:null;
+    return `<div class="fl"${f.si&&String(oc)!==f.si.v?' hidden':''}><label for="f_${f.k}">${esc(f.l)}</label>${inp}</div>`});
   /* dos campos seguidos marcados "half" van lado a lado */
   let h='';for(let i=0;i<hs.length;i++){if(fields[i].half&&fields[i+1]&&fields[i+1].half){h+=`<div class="frow">${hs[i]}${hs[i+1]}</div>`;i++}else h+=hs[i]}
   modal(`<h2>${esc(title)}</h2><form id="mf" novalidate>${h}${extra||''}<div class="acts">${onDel?'<button type="button" class="btn dg" id="mdel" style="margin-right:auto">Eliminar</button>':''}<button type="button" class="btn" id="mcan">Cancelar</button><button class="btn wh" id="mok">${esc(ok)}</button></div></form>`);
   const fm=$('#mf');$('#mcan').onclick=closeModal;
   if(onDel)$('#mdel').onclick=()=>ask('¿Eliminar?','Eliminar',()=>{onDel();closeModal()});
+  /* campo que solo aparece según otro (si:{k,v}): se oculta y no se valida; auto(el) lo completa solo si está vacío */
+  fields.forEach(f=>{if(f.si){const c=fm.elements[f.si.k],el=fm.elements[f.k],bx=el&&el.closest('.fl');if(c&&bx){const upd=()=>{const on=c.value===f.si.v;bx.hidden=!on;if(on&&f.auto)f.auto(el)};c.addEventListener('change',upd);upd()}}});
   fields.forEach(f=>{if(f.t==='cat')catPicker(fm,f.k);if(f.on){const el=fm.elements[f.k];if(el)el.addEventListener(f.t==='select'||f.t==='check'||f.t==='date'?'change':'input',()=>f.on(fm))}});
   fm.onsubmit=e=>{e.preventDefault();const o={};$$('input.bad',fm).forEach(x=>x.classList.toggle('bad',false));
-    for(const f of fields){const el=fm.elements[f.k];if(!el)continue;let v=f.t==='check'?(el.checked?1:0):el.value.trim();
+    for(const f of fields){const el=fm.elements[f.k];if(!el)continue;if(f.si&&fm.elements[f.si.k].value!==f.si.v){o[f.k]='';continue}let v=f.t==='check'?(el.checked?1:0):el.value.trim();
       if(f.t==='number')v=num(v);
+      if(f.rng&&!(v>f.rng[0]&&v<f.rng[1])){el.classList.add('bad');el.focus&&el.focus();fm.classList.toggle('shake',false);void fm.offsetWidth;fm.classList.add('shake');toast(f.msg||'Valor inválido');return}
       if(f.pos&&!(v>0)){el.classList.add('bad');el.focus&&el.focus();fm.classList.toggle('shake',false);void fm.offsetWidth;fm.classList.add('shake');toast('Poné un monto mayor a cero');return}
       if(f.req&&(v===''||v==null)){el.focus&&el.focus();fm.classList.remove('shake');void fm.offsetWidth;fm.classList.add('shake');toast('Falta: '+f.l);return}o[f.k]=v}
     const b=$('#mok');if(b)b.disabled=true;
@@ -868,34 +892,44 @@ const cuentaOpts=cur=>{const L=cuentas().map(c=>c.n).filter(n=>n!==AGG||n===cur)
 const curOf=(cuenta)=>(cuentas().find(c=>c.n===cuenta)||{m:'USD'}).m;
 const uniq=a=>[...new Set(a.filter(Boolean))];
 /* ---- formularios ---- */
+/* euros: opción en el selector de moneda y campo de cambio (USD por 1 €), que se completa solo con el cambio del día */
+const monedaOptsE=first=>[...monedaOpts(first),{v:'EUR',l:'Euros (EUR)'}];
+const autoTasa=el=>{if(el.value.trim())return;pedirCotiza().then(v=>{if(v&&el.isConnected&&!el.value.trim())el.value=String(v).replace('.',',')})};
+const cuentaUsd=()=>(cuentas().find(c=>c.n!==AGG&&c.m==='USD')||{n:'YHWH Power'}).n;
+/* una fila en euros cuenta en la cuenta en dólares: si eligieron pesos, pasa a esa */
+function cuentaEur(c,mo){if(mo==='EUR'&&curOf(c)==='ARS'){const u=cuentaUsd();toast('Los euros se guardan en la cuenta en dólares: '+u);return u}return c}
+const eurNotas=(r,o)=>o.moneda==='EUR'?{notas:conTasa(r&&r.notas,o.tasa)}:(r&&r.moneda==='EUR'&&notaVal(r,'tasa')!=null?{notas:sinTasa(r.notas)}:{});
+const campoTasa=r=>({k:'tasa',l:'Cambio (USD por 1 €)',t:'number',v:r&&r.moneda==='EUR'?(notaVal(r,'tasa')||''):'',ph:'1,08',si:{k:'moneda',v:'EUR'},rng:[0,100],msg:'Poné un cambio mayor a 0 y menor a 100',auto:autoTasa});
 function goCuenta(n){if(esAgg())return;if(n&&n!==accN()){S.acc=n;LS.set('acc',n)}}
 /* aviso que acompaña a un formulario completado desde una foto */
 const avisoFoto=pre=>pre&&pre.aviso?`<small style="display:block;margin:2px 0 10px;color:var(--mut2)">${esc(pre.aviso)}</small>`:'';
 function formIng(id,pre){const r=id?D('Ingresos').find(x=>x.id===id):null;pre=pre||{};const acc=r?cuentaDe(r):(pre.cuenta||cuentaNueva());
   form({title:r?'Editar ingreso':'Nuevo ingreso',fields:[
    {k:'descripcion',l:'Descripción',v:r?r.descripcion:pre.descripcion,req:1,ph:'Ej: Venta Imperio Digital'},
-   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:(pre.monto||''),ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOpts(curOf(acc)),v:r?r.moneda:(pre.moneda||curOf(acc)),half:1},
+   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:(pre.monto||''),ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOptsE(curOf(acc)),v:r?r.moneda:(pre.moneda||curOf(acc)),half:1},
+   campoTasa(r),
    {k:'fecha',l:'Fecha',t:'date',v:r?r.fecha:(pre.fecha||todayISO()),req:1},
    {k:'oferta',l:'Oferta (opcional)',v:r&&r.oferta,list:uniq(D('Ingresos').map(x=>x.oferta)),half:1},{k:'mercado',l:'Mercado (opcional)',v:r&&r.mercado,list:uniq(D('Ingresos').map(x=>x.mercado)),half:1},
    {k:'cuenta',l:'Cuenta',t:'select',opts:cuentaOpts(acc),v:acc}],
-   extra:avisoFoto(pre),onOk:o=>{goCuenta(o.cuenta);up('Ingresos',{id:r?r.id:uid(),cuenta:o.cuenta,fecha:o.fecha,mes:o.fecha.slice(0,7),descripcion:o.descripcion,categoria:r?r.categoria||'':'',moneda:o.moneda,monto:o.monto,oferta:o.oferta,mercado:o.mercado,origen:r?r.origen||'manual':'manual',ref:r?r.ref||'':''})},
+   extra:avisoFoto(pre),onOk:o=>{const cta=cuentaEur(o.cuenta,o.moneda);goCuenta(cta);up('Ingresos',{id:r?r.id:uid(),cuenta:cta,fecha:o.fecha,mes:o.fecha.slice(0,7),descripcion:o.descripcion,categoria:r?r.categoria||'':'',moneda:o.moneda,monto:o.monto,oferta:o.oferta,mercado:o.mercado,origen:r?r.origen||'manual':'manual',ref:r?r.ref||'':'',...eurNotas(r,o)})},
    onDel:r?()=>del('Ingresos',r.id):null})}
 function formEgr(id,pre){const r=id?D('Egresos').find(x=>x.id===id):null;pre=pre||{};const acc=r?cuentaDe(r):(pre.cuenta||cuentaNueva());
   form({title:r?'Editar egreso':'Nuevo egreso',fields:[
    {k:'descripcion',l:'Descripción',v:r?r.descripcion:pre.descripcion,req:1,ph:'Ej: Claude | Max',list:uniq(egrAll().map(x=>x.descripcion)).slice(0,60)},
-   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:(pre.monto||''),ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOpts(curOf(acc)),v:r?r.moneda:(pre.moneda||curOf(acc)),half:1},
+   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:(pre.monto||''),ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOptsE(curOf(acc)),v:r?r.moneda:(pre.moneda||curOf(acc)),half:1},
+   campoTasa(r),
    {k:'categoria',l:'Categoría',t:'cat',v:r?r.categoria:(pre.categoria||'')},
    {k:'fecha',l:'Fecha',t:'date',v:r?r.fecha:(pre.fecha||todayISO()),req:1,half:1},
    {k:'venc',l:'Vence (opcional)',t:'date',v:r?r.venc:(pre.venc||''),half:1,on:fm=>{const v=fm.elements.venc.value,p=fm.elements.pagado;if(p)p.checked=!v||v<=todayISO()}},
    {k:'pagado',l:'Ya está pagado',t:'check',v:r?isPaid(r):!pre.venc},
    {k:'recurrente',l:'Se repite todos los meses',t:'check',v:r?Number(r.recurrente)===1:!!pre.recurrente},
    {k:'cuenta',l:'Cuenta',t:'select',opts:cuentaOpts(acc),v:acc}],
-   extra:avisoFoto(pre),onOk:o=>{goCuenta(o.cuenta);up('Egresos',{id:r?r.id:uid(),cuenta:o.cuenta,fecha:o.fecha,mes:o.fecha.slice(0,7),descripcion:o.descripcion,categoria:o.categoria||'',moneda:o.moneda,monto:o.monto,venc:o.venc||'',pagado:o.pagado,recurrente:o.recurrente});if(esTest(o))toast('Quedó en Testeos: no suma al total de egresos')},
+   extra:avisoFoto(pre),onOk:o=>{const cta=cuentaEur(o.cuenta,o.moneda);goCuenta(cta);up('Egresos',{id:r?r.id:uid(),cuenta:cta,fecha:o.fecha,mes:o.fecha.slice(0,7),descripcion:o.descripcion,categoria:o.categoria||'',moneda:o.moneda,monto:o.monto,venc:o.venc||'',pagado:o.pagado,recurrente:o.recurrente,...eurNotas(r,o)});if(esTest(o))toast('Quedó en Testeos: no suma al total de egresos')},
    onDel:r?()=>del('Egresos',r.id):null})}
 function formRec(id){const r=id?D('Recurrentes').find(x=>x.id===id):null;const acc=r?cuentaDe(r):cuentaNueva();
   form({title:r?'Editar recurrente':'Nuevo recurrente',fields:[
    {k:'descripcion',l:'Descripción',v:r&&r.descripcion,req:1,ph:'Ej: Google Workspace'},
-   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:'',ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOpts(curOf(acc)),v:r?r.moneda:curOf(acc),half:1},
+   {k:'monto',l:'Monto',t:'number',pos:1,v:r?r.monto:'',ph:'0',half:1},{k:'moneda',l:'Moneda',t:'select',opts:monedaOptsE(curOf(acc)),v:r?r.moneda:curOf(acc),half:1},
    {k:'categoria',l:'Categoría',t:'cat',v:r?r.categoria:''},
    {k:'dia',l:'Día del mes en que vence',t:'number',v:r?r.dia:'',ph:'Ej: 5',half:1},{k:'cuenta',l:'Cuenta',t:'select',opts:cuentaOpts(acc),v:acc,half:1},
    {k:'activo',l:'Activo (se carga todos los meses)',t:'check',v:r?Number(r.activo)!==0:1}],
@@ -910,10 +944,10 @@ function formSaldo(id){const r=id?D('Saldos').find(x=>x.id===id):null;
    onOk:o=>{up('Saldos',{id:r?r.id:uid(),donde:o.donde,descripcion:o.descripcion,moneda:o.moneda,monto:o.monto,actualizado:todayISO()})},
    onDel:r?()=>del('Saldos',r.id):null})}
 /* ---- listas ---- */
-function rowIng(r){const com=comisionDe(r),sub=[r.oferta,r.mercado,tagCta(r),com>0?'bruto '+money(brutoDe(r),r.moneda)+' − comisión '+money(com,r.moneda):''].filter(Boolean).join(' · ');
-  return `<div class="tr ig" data-rt="edIng" data-p="${esc(r.id)}"><span class="mut">${fmtFecha(r.fecha)}</span><span class="d2"><span class="d">${esc(r.descripcion)}</span>${sub?`<span class="d sm2">${esc(sub)}</span>`:''}</span><span class="r"><b>${AM(money(netoIng(r),r.moneda))}</b></span>${editDel('edIng','delIng',r.id)}</div>`}
+function rowIng(r){const com=comisionDe(r),sub=[r.oferta,r.mercado,tagCta(r),com>0?'bruto '+money(brutoDe(r),r.moneda)+' − comisión '+money(com,r.moneda):''].filter(Boolean).join(' · '),sE=r.moneda==='EUR'?AM('≈ '+usd(vIng(r).usd)):'';
+  return `<div class="tr ig" data-rt="edIng" data-p="${esc(r.id)}"><span class="mut">${fmtFecha(r.fecha)}</span><span class="d2"><span class="d">${esc(r.descripcion)}</span>${sub||sE?`<span class="d sm2">${esc(sub)}${sub&&sE?' · ':''}${sE}</span>`:''}</span><span class="r"><b>${AM(money(netoIng(r),r.moneda))}</b></span>${editDel('edIng','delIng',r.id)}</div>`}
 function rowEgr(e){const pd=isPaid(e);
-  return `<div class="tr te" data-rt="edEgr" data-p="${esc(e.id)}"><span class="c1">${chkB(pd,'pay',e.id)}</span><span class="d2"><span class="d${pd?' paid':''}">${esc(e.descripcion)}</span><span class="d sm2"><i class="dot" style="background:${catColor(e.categoria)}"></i>${fmtFecha(e.fecha)} · ${esc(e.categoria||SINCAT)}${esAgg()?' · '+esc(cuentaDe(e)):''}<span class="mo"> ${vencChip(e)}</span></span></span><span class="vc">${vencChip(e)}</span><span class="r"><b>${AM(money(e.monto,e.moneda||'USD'))}</b></span>${editDel('edEgr','delEgr',e.id)}</div>`}
+  return `<div class="tr te" data-rt="edEgr" data-p="${esc(e.id)}"><span class="c1">${chkB(pd,'pay',e.id)}</span><span class="d2"><span class="d${pd?' paid':''}">${esc(e.descripcion)}</span><span class="d sm2"><i class="dot" style="background:${catColor(e.categoria)}"></i>${fmtFecha(e.fecha)} · ${esc(e.categoria||SINCAT)}${esAgg()?' · '+esc(cuentaDe(e)):''}<span class="mo"> ${vencChip(e)}</span>${e.moneda==='EUR'?' · '+AM('≈ '+usd(vEgrA(e).usd)):''}</span></span><span class="vc">${vencChip(e)}</span><span class="r"><b>${AM(money(e.monto,e.moneda||'USD'))}</b></span>${editDel('edEgr','delEgr',e.id)}</div>`}
 const egrHead=()=>`<div class="tr te th"><span class="c1"></span><span>Descripción</span><span class="vc">Vence</span><span class="r">Monto</span><span class="ed"></span></div>`;
 const moreRow=(tot,shown,wid,full)=>(!full&&wid&&tot>shown)?`<button class="morerow" data-a="more" data-p="${esc(wid)}">+${tot-shown} más ›</button>`:'';
 function egrTable(list,full,n,emptyMsg,wid){if(!list.length)return empty(emptyMsg||'Sin egresos en este período');
@@ -971,26 +1005,27 @@ W.diaI=()=>{const P=PD(),m=fmCur(),L=ingresosP(P),it=buckets(P).map(k=>{const v=
   return `<div class="card">${hdr('Ingresos por día')}${it.every(x=>!x.v)?empty('Sin ingresos en este período'):chartBox('diaI',[P.from,P.to,m,it.map(x=>x.v)],(w,h)=>barsSvg(it,w,h),190)}</div>`};
 /* ventas por pasarela y moneda: cuántas, cuánto entró bruto, cuánto se llevó la pasarela y cuánto queda */
 W.pasa=(full)=>{const L=ingresosP(PD()),by={};
-  L.forEach(r=>{const o=String(r.origen||'').toLowerCase(),pg=PASARELA[o]||'Sin pasarela',mo=(r.moneda||'USD')==='ARS'?'ARS':'USD',k=pg+'|'+mo,x=by[k]||(by[k]={pg,mo,n:0,b:0,c:0,t:0});
+  L.forEach(r=>{const o=String(r.origen||'').toLowerCase(),pg=PASARELA[o]||'Sin pasarela',mo=monN(r),k=pg+'|'+mo,x=by[k]||(by[k]={pg,mo,n:0,b:0,c:0,t:0});
     x.n++;x.b+=brutoDe(r);x.c+=comisionDe(r);x.t+=netoIng(r)});
-  const rows=Object.values(by).sort((a,b)=>a.pg.localeCompare(b.pg,'es')||a.mo.localeCompare(b.mo)),tot={ARS:0,USD:0};rows.forEach(x=>tot[x.mo]+=x.t);
+  const rows=Object.values(by).sort((a,b)=>a.pg.localeCompare(b.pg,'es')||a.mo.localeCompare(b.mo)),tot={ARS:0,USD:0,EUR:0};rows.forEach(x=>tot[x.mo]+=x.t);
   const row=x=>`<div class="tr" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.pg)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${x.n} ${x.n===1?'venta':'ventas'} · bruto ${AM(money(x.b,x.mo))}${x.c>0?' − comisión '+AM(money(x.c,x.mo)):''}</span></span><span class="r"><b>${AM(money(x.t,x.mo))}</b></span></div>`;
-  return `<div class="card">${hdr('Ventas por pasarela y moneda',eyeBtn('pasa'))}${rows.length?`<small>Lo que queda después de comisiones, por pasarela y moneda</small><div class="tb" style="margin-top:8px">${rows.map(row).join('')}${['ARS','USD'].filter(m=>rows.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('')}</div>`:empty('Sin ingresos en este período')}</div>`};
+  return `<div class="card">${hdr('Ventas por pasarela y moneda',eyeBtn('pasa'))}${rows.length?`<small>Lo que queda después de comisiones, por pasarela y moneda</small><div class="tb" style="margin-top:8px">${rows.map(row).join('')}${['ARS','USD','EUR'].filter(m=>rows.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('')}</div>`:empty('Sin ingresos en este período')}</div>`};
 /* rendimiento de tiendas: por tienda y moneda, cuánto ingresó (neto, con upsells), cuántas ventas (pedidos = filas front o sin oferta) y cuántos upsell (solo ingresos "Venta <tienda>") */
 const nrmQ=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const MORD={USD:0,EUR:1,ARS:2};
 function tiendasDe(L){const by={};
-  L.filter(r=>/^\s*venta\s/i.test(String(r.descripcion||''))&&ofertaDe(r)).forEach(r=>{const t=ofertaDe(r),mo=(r.moneda||'USD')==='ARS'?'ARS':'USD',k=tstKey(t)+'|'+mo,x=by[k]||(by[k]={t,mo,n:0,f:0,u:0,d:0,ob:0,b:0,c:0,v:0});
+  L.filter(r=>/^\s*venta\s/i.test(String(r.descripcion||''))&&ofertaDe(r)).forEach(r=>{const t=ofertaDe(r),mo=monN(r),k=tstKey(t)+'|'+mo,x=by[k]||(by[k]={t,mo,n:0,f:0,u:0,d:0,ob:0,b:0,c:0,v:0});
     const o=String(r.oferta||'').trim().toLowerCase();x.n++;if(o==='upsell')x.u++;else if(o==='downsell')x.d++;else if(/^order\s*bump$/.test(o))x.ob++;else x.f++;
     x.b+=brutoDe(r);x.c+=comisionDe(r);x.v+=netoIng(r)});
-  return Object.values(by).sort((a,b)=>(a.mo===b.mo?0:a.mo==='USD'?-1:1)||b.v-a.v||a.t.localeCompare(b.t,'es'))}
-W.tien=(full)=>{const R=tiendasDe(ingresosP(PD())),tot={ARS:0,USD:0};R.forEach(x=>tot[x.mo]+=x.v);
+  return Object.values(by).sort((a,b)=>(MORD[a.mo]-MORD[b.mo])||b.v-a.v||a.t.localeCompare(b.t,'es'))}
+W.tien=(full)=>{const R=tiendasDe(ingresosP(PD())),tot={ARS:0,USD:0,EUR:0};R.forEach(x=>tot[x.mo]+=x.v);
   const pl=(n,s,p)=>n+' '+(n===1?s:p),
   sub=x=>pl(x.f,'venta','ventas')+' · '+x.u+' upsell'+(x.d?' · '+x.d+' downsell':'')+(x.ob?' · '+x.ob+' order bump':''),
   tq=full?nrmQ(S.tienQ||''):'',ta=x=>{if(!full)return '';const n=nrmQ(x.t);return ` data-tq="${esc(n)}"${tq&&!n.includes(tq)?' hidden':''}`},
   row=x=>`<div class="tr"${ta(x)} style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(x.t)} · ${MONEDA_N[x.mo]}</span><span class="d sm2">${esc(sub(x))}</span></span><span class="r"><b>${AM(money(x.v,x.mo))}</b></span></div>`,
   det=(a,b,x)=>`<div class="tr"${x?ta(x):''} style="--c:1fr auto"><span class="d sm2">${esc(a)}</span><span class="r">${b}</span></div>`,
   blk=x=>{const d=(a,b)=>det(a,b,x);return row(x)+d('Ingresó (neto)',AM(money(x.v,x.mo)))+d('Bruto',AM(money(x.b,x.mo)))+d('Comisiones',AM(money(x.c,x.mo)))+d('Ventas (pedidos)',x.f)+d('Upsell',x.u)+(x.d?d('Downsell',x.d):'')+(x.ob?d('Order bump',x.ob):'')+d('Ticket promedio',x.f>0?AM(money(x.v/x.f,x.mo)):'—')+d('Tasa de upsell',x.f>0?(Math.round(x.u/x.f*1000)/10).toLocaleString('es-AR')+' %':'—')},
-  tt=['ARS','USD'].filter(m=>R.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('');
+  tt=['ARS','USD','EUR'].filter(m=>R.some(x=>x.mo===m)).map(m=>`<div class="tr tot" style="--c:1fr auto"><span>TOTAL ${MONEDA_N[m].toUpperCase()}</span><span class="r">${AM(money(tot[m],m))}</span></div>`).join('');
   return `<div class="card">${hdr('Rendimiento de tiendas',eyeBtn('tien'),'tien')}${R.length?`<small>Lo que ingresó cada tienda, después de comisiones${full?'. Los totales son de todo el período':''}</small>${full?`<div class="fl" style="margin:8px 0 0"><input type="search" data-a="tienQ" enterkeyhint="search" aria-label="Buscar tienda" placeholder="Buscar tienda" maxlength="80" autocomplete="off" value="${esc(S.tienQ||'')}"></div>`:''}<div class="tb" style="margin-top:8px">${lim(R,full,4).map(full?blk:row).join('')}${full?`<div class="empty" data-tqe${!tq||R.some(x=>nrmQ(x.t).includes(tq))?' hidden':''}>Ninguna tienda coincide</div>`:''}${tt}</div>${moreRow(R.length,4,'tien',full)}`:empty('Sin ventas de tiendas en este período')}</div>`};
 /* ---- egresos ---- */
 W.heroE=()=>{const P=PD(),L=egresosP(P),t=sumV(L,vEgr);const[pg,n]=cnt(L);
@@ -1002,7 +1037,7 @@ const TST_E={curso:'EN CURSO',ganador:'GANADOR',descartado:'DESCARTADO'};
 const TST_C={pos:'#2ee6a6',neg:'#ff6b6b'};
 const tests=()=>{const a=cfg('testeos',[]);return Array.isArray(a)?a:[]};
 const tstEst=t=>TST_E[t.e]?t.e:'curso';
-const vTG=g=>conv(g.m,g.mo||'USD',String(g.f||'').slice(0,7)||curMes());
+const vTG=g=>conv(g.m,g.mo||'USD',String(g.f||'').slice(0,7)||curMes(),g.ta);
 const tstTot=t=>sumV(t.g||[],vTG);
 const tstIng=t=>sumV(t.i||[],vTG);
 const tstRes=t=>subV(tstIng(t),tstTot(t));
@@ -1016,14 +1051,14 @@ const tstNum=n=>{const m=/^\s*testeo\s+(\d+)\s*$/i.exec(String(n||''));return m?
 function testsAll(){const L=tests().map(t=>({...t,g:(t.g||[]).map(x=>({...x})),i:(t.i||[]).map(x=>({...x}))})),nom=t=>[tstKey(t.n),tstKey(t.k)].filter(Boolean);
   egrRaw().filter(esTest).forEach(e=>{const k=tstKey(e.descripcion)||'testeos';let t=L.find(x=>nom(x).includes(k));
     if(!t){t={id:'a:'+k,n:String(e.descripcion||'').trim()||'Testeos',e:'curso',g:[],i:[],auto:1};L.push(t)}
-    t.g.push({id:e.id,d:e.descripcion||'Egreso',m:e.monto,mo:e.moneda||'USD',f:e.fecha,egr:1})});
+    t.g.push({id:e.id,d:e.descripcion||'Egreso',m:e.monto,mo:e.moneda||'USD',f:e.fecha,egr:1,...(e.moneda==='EUR'?{ta:tasaDe(e)}:{})})});
   const auto=comis().map(c=>c.o),nuevos={};
   ingAll().filter(r=>auto.includes(String(r.origen||'').toLowerCase())&&ofertaDe(r)).forEach(r=>{const k=tstKey(ofertaDe(r));
     const cand=L.filter(x=>nom(x).includes(k));let t=cand.find(x=>(!x.d||r.fecha>=x.d)&&(!x.h||r.fecha<=x.h));
     if(!t&&cand.length)return;
     if(!t)t=nuevos[k]||(nuevos[k]={id:'v:'+k,n:'',k:ofertaDe(r),e:'curso',g:[],i:[],auto:1,f0:r.fecha});
     if(t.f0&&r.fecha<t.f0)t.f0=r.fecha;
-    t.i.push({id:r.id,d:ofertaDe(r),m:netoIng(r),mo:r.moneda||'USD',f:r.fecha,vta:1})});
+    t.i.push({id:r.id,d:ofertaDe(r),m:netoIng(r),mo:r.moneda||'USD',f:r.fecha,vta:1,...(r.moneda==='EUR'?{ta:tasaDe(r)}:{})})});
   let n=L.reduce((m,t)=>Math.max(m,tstNum(t.n)),0);
   Object.values(nuevos).sort((a,b)=>String(a.f0).localeCompare(String(b.f0))||a.k.localeCompare(b.k)).forEach(t=>{t.n='Testeo '+(++n);L.push(t)});
   return L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'es',{numeric:true}))}
@@ -1226,7 +1261,7 @@ ACT.mas=()=>modal(`<h2>Más</h2><div class="tb"><button class="nv" data-a="go" d
 ACT.per=p=>{S.per={...periodos()[+p]};LS.set('per',S.per);if(!vt(()=>render()))fadeView()};
 ACT.pers=()=>persModal();
 ACT.payRec=id=>{const r=D('Recurrentes').find(x=>x.id===id);if(!r)return;const mm=monthOfP(PD()),eid=recId(r,mm),e=D('Egresos').find(x=>x.id===eid);
-  if(e)up('Egresos',{id:eid,pagado:isPaid(e)?0:1});else up('Egresos',{id:eid,cuenta:cuentaReal(r),fecha:recFecha(r,mm),mes:mm,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mm),pagado:1,recurrente:1})};
+  if(e)up('Egresos',{id:eid,pagado:isPaid(e)?0:1});else up('Egresos',{id:eid,cuenta:cuentaReal(r),fecha:recFecha(r,mm),mes:mm,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mm),pagado:1,recurrente:1,...notaTasa(r.moneda)})};
 ACT.pay=id=>{const e=D('Egresos').find(x=>x.id===id);if(e)up('Egresos',{id,pagado:isPaid(e)?0:1})};
 ACT.addIng=()=>formIng();ACT.edIng=id=>formIng(id);ACT.delIng=id=>delAsk('¿Eliminar este ingreso?','Ingresos',id);
 ACT.addEgr=()=>formEgr();ACT.edEgr=id=>formEgr(id);ACT.delEgr=id=>delAsk('¿Eliminar este egreso?','Egresos',id);
@@ -1251,7 +1286,7 @@ function setPerMonth(m){const ps=periodos().slice();if(!ps.some(p=>p.k==='M'&&p.
 ACT.cargarRec=mes=>{mes=mes||monthOfP(PD());const falt=recFaltan(mes);
   if(!recAll().length){toast('Primero agregá tus recurrentes');return}
   if(!falt.length){toast('Ya están todos cargados en '+mesName(mes));return}
-  upMany('Egresos',falt.map(r=>({id:recId(r,mes),cuenta:cuentaReal(r),fecha:recFecha(r,mes),mes,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mes),pagado:0,recurrente:1})));
+  upMany('Egresos',falt.map(r=>({id:recId(r,mes),cuenta:cuentaReal(r),fecha:recFecha(r,mes),mes,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mes),pagado:0,recurrente:1,...notaTasa(r.moneda)})));
   setPerMonth(mes);render();toast(falt.length===1?'Se cargó 1 recurrente en '+mesName(mes):'Se cargaron '+falt.length+' recurrentes en '+mesName(mes))};
 /* Duplicar mes: copia los egresos de un mes a otro, sin pagar y con el vencimiento corrido. Lo que ya está en el destino no se repite */
 ACT.dupMes=()=>{const P=PD(),src=monthOfP(P),opts=monthOpts();const todos=egrAll().filter(e=>mesDe(e)===src);
@@ -1263,7 +1298,7 @@ ACT.dupMes=()=>{const P=PD(),src=monthOfP(P),opts=monthOpts();const todos=egrAll
     const nuevos=[];
     L.forEach(e=>{const k=egrKey(e);if(have[k]>0){have[k]--;return}
       const mv=(f)=>{if(!f)return '';const d=Math.min(+f.slice(8,10),diasMes(o.to));return o.to+'-'+String(d).padStart(2,'0')};
-      nuevos.push({id:uid(),cuenta:cuentaReal(e),mes:o.to,fecha:mv(e.fecha)||o.to+'-01',descripcion:e.descripcion,categoria:e.categoria||'',moneda:e.moneda,monto:e.monto,venc:mv(e.venc||e.fecha),pagado:0,recurrente:Number(e.recurrente)===1?1:0})});
+      nuevos.push({id:uid(),cuenta:cuentaReal(e),mes:o.to,fecha:mv(e.fecha)||o.to+'-01',descripcion:e.descripcion,categoria:e.categoria||'',moneda:e.moneda,monto:e.monto,venc:mv(e.venc||e.fecha),pagado:0,recurrente:Number(e.recurrente)===1?1:0,...notaTasa(e.moneda)})});
     const ya=L.length-nuevos.length;
     upMany('Egresos',nuevos);setPerMonth(o.to);render();
     toast(nuevos.length?(nuevos.length===1?'Se agregó 1 egreso':'Se agregaron '+nuevos.length+' egresos')+' a '+mesName(o.to)+(ya?'. '+(ya===1?'1 ya estaba':ya+' ya estaban'):''):L.length?'Todos ya estaban en '+mesName(o.to):'No hay egresos para copiar')}})};

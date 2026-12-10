@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C6Dk8vpRqmZ8mahPywCpoxpnbu4xSFwElTsUVFzmiis='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jzeysr/9oGYqj4WJtF8TClThessR5erPKt6k10Nr5QI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -675,7 +675,8 @@ const recAll=()=>D('Recurrentes').filter(r=>(esAgg()||cuentaDe(r)===accN())&&Num
 const recId=(r,mes)=>('rc-'+r.id+'-'+mes).slice(0,64);
 const recFecha=(r,mes)=>mes+'-'+String(Math.min(Math.max(+r.dia||1,1),diasMes(mes))).padStart(2,'0');
 /* ya cargado = el id rc-<id>-<mes>, o un egreso recurrente del mismo mes con la misma cuenta y descripción (lo crea "Duplicar mes" con otro id) */
-const recFaltan=mes=>recAll().filter(r=>!D('Egresos').some(e=>e.id===recId(r,mes)||(mesDe(e)===mes&&Number(e.recurrente)===1&&cuentaDe(e)===cuentaReal(r)&&nrmTxt(e.descripcion)===nrmTxt(r.descripcion))));
+const recEgr=(r,mes)=>D('Egresos').find(e=>e.id===recId(r,mes))||D('Egresos').find(e=>mesDe(e)===mes&&Number(e.recurrente)===1&&cuentaDe(e)===cuentaReal(r)&&nrmTxt(e.descripcion)===nrmTxt(r.descripcion));
+const recFaltan=mes=>recAll().filter(r=>!recEgr(r,mes));
 /* ===== deudas ===== */
 const deudasAct=()=>D('Deudas').filter(d=>!Number(d.saldada));
 const vDeu=(d,campo)=>conv(d[campo],d.moneda,curMes());
@@ -935,7 +936,7 @@ function formRec(id){const r=id?D('Recurrentes').find(x=>x.id===id):null;const a
    {k:'categoria',l:'Categoría',t:'cat',v:r?r.categoria:''},
    {k:'dia',l:'Día del mes en que vence',t:'number',v:r?r.dia:'',ph:'Ej: 5',half:1},{k:'cuenta',l:'Cuenta',t:'select',opts:cuentaOpts(acc),v:acc,half:1},
    {k:'activo',l:'Activo (se carga todos los meses)',t:'check',v:r?Number(r.activo)!==0:1}],
-   onOk:o=>{const dia=Math.round(o.dia);if(dia<0||dia>31){toast('El día va de 1 a 31');return false}goCuenta(o.cuenta);up('Recurrentes',{id:r?r.id:uid(),cuenta:o.cuenta,descripcion:o.descripcion,categoria:o.categoria||'',moneda:o.moneda,monto:o.monto,dia,activo:o.activo})},
+   onOk:o=>{const dia=Math.round(o.dia);if(dia<0||dia>31){toast('El día va de 1 a 31');return false}const cta=cuentaEur(o.cuenta,o.moneda);goCuenta(cta);up('Recurrentes',{id:r?r.id:uid(),cuenta:cta,descripcion:o.descripcion,categoria:o.categoria||'',moneda:o.moneda,monto:o.monto,dia,activo:o.activo})},
    onDel:r?()=>del('Recurrentes',r.id):null})}
 function formCot(mes){const m=mes||monthOfP(PD());const r=D('Cotizaciones').find(x=>x.mes===m);
   form({title:'Cotización de '+mesName(m)+' '+m.slice(0,4),fields:[{k:'usd',l:'Pesos por US$ 1',t:'number',v:r?r.usd:cotOf(m)}],onOk:o=>{if(!(o.usd>0)){toast('Poné un valor mayor a cero');return false}up('Cotizaciones',{mes:m,usd:o.usd})}})}
@@ -990,7 +991,7 @@ W.lIng=(full)=>{const L=ingresosP(PD());return `<div class="card">${hdr('Ingreso
 W.lEgr=(full)=>{const L=egresosP(PD());return `<div class="card">${hdr('Egresos',addBtn('addEgr','','Nuevo','wh'),'lEgr')}${egrTable(L,full,6,null,'lEgr')}</div>`};
 /* recurrentes: la lista de tus gastos de todos los meses y cuáles ya están cargados en el mes mostrado */
 W.rec=(full)=>{const P=PD(),mm=monthOfP(P),L=recAll().slice().sort((a,b)=>(+a.dia||99)-(+b.dia||99)),falt=recFaltan(mm).length,tot=sumV(L,r=>conv(r.monto,r.moneda,mm));
-  const row=r=>{const eg=D('Egresos').find(e=>e.id===recId(r,mm)),ya=!!eg;return `<div class="tr rc" data-rt="edRec" data-p="${esc(r.id)}"><span class="c1">${chkB(ya&&isPaid(eg),'payRec',r.id)}</span><span class="mut">${r.dia?('día '+r.dia):'—'}</span><span class="d2"><span class="d">${esc(r.descripcion)}</span><span class="d sm2"><i class="dot" style="background:${catColor(r.categoria)}"></i>${esc(r.categoria||SINCAT)}${esAgg()?' · '+esc(cuentaDe(r)):''} ${ya?'<span class="chip">CARGADO</span>':'<span class="chip w">FALTA</span>'}</span></span><span class="r"><b>${AM(money(r.monto,r.moneda))}</b></span>${editDel('edRec','delRec',r.id)}</div>`};
+  const row=r=>{const eg=recEgr(r,mm),ya=!!eg;return `<div class="tr rc" data-rt="edRec" data-p="${esc(r.id)}"><span class="c1">${chkB(ya&&isPaid(eg),'payRec',r.id)}</span><span class="mut">${r.dia?('día '+r.dia):'—'}</span><span class="d2"><span class="d">${esc(r.descripcion)}</span><span class="d sm2"><i class="dot" style="background:${catColor(r.categoria)}"></i>${esc(r.categoria||SINCAT)}${esAgg()?' · '+esc(cuentaDe(r)):''} ${ya?'<span class="chip">CARGADO</span>':'<span class="chip w">FALTA</span>'}</span></span><span class="r"><b>${AM(money(r.monto,r.moneda))}</b></span>${editDel('edRec','delRec',r.id)}</div>`};
   return `<div class="card">${hdr('Recurrentes',addBtn('addRec','','Nuevo','wh'),'rec')}${L.length?`<small>${L.length} gastos que se repiten · ${falt?falt+' sin cargar en '+mesName(mm):'todos cargados en '+mesName(mm)}</small><div class="tb">${lim(L,full,6).map(row).join('')}<div class="tr tot" style="--c:1fr auto"><span>POR MES</span><span class="r">${AA(tot)}</span></div></div>${moreRow(L.length,6,'rec',full)}${falt?`<div class="acts" style="justify-content:flex-start"><button class="btn wh" data-a="cargarRec" data-p="${mm}">${I('repeat')}Cargar los que faltan en ${mesName(mm)} (${falt})</button></div>`:''}`:empty('Todavía no cargaste gastos que se repiten (Google Workspace, Claude, etc.)',`<div style="margin-top:10px">${addBtn('addRec','','Agregar el primero','wh')}</div>`)}</div>`};
 W.saR=()=>{const a=totalSaldos();return `<div class="card">${hdr('Saldos',eyeBtn('saR'),'')}${BIG(a,'saR',null,'mid')}<div class="sub">${AS(a)||D('Saldos').length+' cuentas'}</div><div style="margin-top:12px"><button class="more" data-a="go" data-p="saldos">Ver más ›</button></div></div>`};
 W.deR=()=>{const t=sumV(deudasAct(),d=>vDeu(d,'monto_actual'));return `<div class="card">${hdr('Préstamos y deudas',eyeBtn('deR'))}${BIG(t,'deR',null,'mid')}<div class="sub">${AS(t)}</div><div style="margin-top:12px"><button class="more" data-a="go" data-p="deudas">Ver más ›</button></div></div>`};
@@ -1286,8 +1287,8 @@ ACT.closeM=()=>closeModal();
 ACT.mas=()=>modal(`<h2>Más</h2><div class="tb"><button class="nv" data-a="go" data-p="deudas">${I('deudas')}Deudas</button><button class="nv" data-a="go" data-p="ajustes">${I('ajustes')}Ajustes</button><button class="nv" data-a="lockNow">${I('lock')}Bloquear ahora</button></div>`);
 ACT.per=p=>{S.per={...periodos()[+p]};LS.set('per',S.per);if(!vt(()=>render()))fadeView()};
 ACT.pers=()=>persModal();
-ACT.payRec=id=>{const r=D('Recurrentes').find(x=>x.id===id);if(!r)return;const mm=monthOfP(PD()),eid=recId(r,mm),e=D('Egresos').find(x=>x.id===eid);
-  if(e)up('Egresos',{id:eid,pagado:isPaid(e)?0:1});else up('Egresos',{id:eid,cuenta:cuentaReal(r),fecha:recFecha(r,mm),mes:mm,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mm),pagado:1,recurrente:1,...notaTasa(r.moneda)})};
+ACT.payRec=id=>{const r=D('Recurrentes').find(x=>x.id===id);if(!r)return;const mm=monthOfP(PD()),eid=recId(r,mm),e=recEgr(r,mm);
+  if(e)up('Egresos',{id:e.id,pagado:isPaid(e)?0:1});else up('Egresos',{id:eid,cuenta:cuentaReal(r),fecha:recFecha(r,mm),mes:mm,descripcion:r.descripcion,categoria:r.categoria||'',moneda:r.moneda,monto:r.monto,venc:recFecha(r,mm),pagado:1,recurrente:1,...notaTasa(r.moneda)})};
 ACT.pay=id=>{const e=D('Egresos').find(x=>x.id===id);if(e)up('Egresos',{id,pagado:isPaid(e)?0:1})};
 ACT.addIng=()=>formIng();ACT.edIng=id=>formIng(id);ACT.delIng=id=>delAsk('¿Eliminar este ingreso?','Ingresos',id);
 ACT.addEgr=()=>formEgr();ACT.edEgr=id=>formEgr(id);ACT.delEgr=id=>delAsk('¿Eliminar este egreso?','Egresos',id);
@@ -1359,10 +1360,12 @@ ACT.payDeu=id=>{const L=deudasAct().slice().sort(byAlta);if(!L.length){toast('Pr
    onOk:o=>{const d=D('Deudas').find(x=>x.id===o.deuda);if(!d)return false;return regMov(d,o.tipo,o.monto,o.fecha,o.nota)}})};
 /* editar o borrar un movimiento: la deuda se ajusta para que el historial siga cerrando */
 function formPag(id){const p=D('PagosDeuda').find(x=>x.id===id);if(!p)return;const d=D('Deudas').find(x=>x.id===p.deuda),sg=(+p.cambio||0)<0?-1:1;
-  form({title:'Editar '+(p.tipo==='pago'?'pago':p.tipo==='suma'?'suma':'ajuste')+' · '+(d?d.quien:''),fields:[{k:'monto',l:'Monto',t:'number',v:Math.abs(+p.cambio||0),req:1,half:1},{k:'fecha',l:'Fecha',t:'date',v:movFecha(p),req:1,half:1},{k:'nota',l:'Nota (opcional)',v:p.nota||''}],
-   onOk:o=>{if(o.fecha>todayISO()){toast('La fecha no puede ser futura');return false}const nuevo=r2(sg*Math.abs(o.monto)),dif=r2(nuevo-(+p.cambio||0)),lista=[['PagosDeuda',{id:p.id,fecha:o.fecha,mes:o.fecha.slice(0,7),cambio:nuevo,nota:o.nota}]];
+  form({title:'Editar '+(p.tipo==='pago'?'pago':p.tipo==='suma'?'suma':'ajuste')+' · '+(d?d.quien:''),fields:[{k:'monto',l:'Monto',t:'number',v:Math.abs(+p.cambio||0),req:1,pos:1,half:1},{k:'fecha',l:'Fecha',t:'date',v:movFecha(p),req:1,half:1},{k:'nota',l:'Nota (opcional)',v:p.nota||''}],
+   onOk:o=>{if(o.fecha>todayISO()){toast('La fecha no puede ser futura');return false}let mt=r2(Math.abs(o.monto)),tope=false;if(!(mt>0)){toast('Poné el monto');return false}
+     if(p.tipo==='pago'&&d){const max=r2((+d.monto_actual||0)+Math.abs(+p.cambio||0));if(mt>max){mt=max;tope=true}if(!(mt>0)){toast('Esa deuda ya está en cero');return false}}
+     const nuevo=r2(sg*mt),dif=r2(nuevo-(+p.cambio||0)),lista=[['PagosDeuda',{id:p.id,fecha:o.fecha,mes:o.fecha.slice(0,7),cambio:nuevo,nota:o.nota}]];
      if(d&&dif!==0){const act=r2(Math.max(0,(+d.monto_actual||0)+dif)),row={id:d.id,monto_actual:act,saldada:act>0?0:1};if(p.tipo==='suma')row.monto_total=r2(Math.max(0,(+d.monto_total||0)+dif));lista.unshift(['Deudas',row])}
-     upMulti(lista);render()},
+     upMulti(lista);render();if(tope)toast('El pago no puede superar lo que debías: quedó en '+money(mt,d.moneda)+' (era todo lo que debías)')},
    onDel:()=>revertMov(id)})}
 function revertMov(id){const p=D('PagosDeuda').find(x=>x.id===id);if(!p)return;const d=D('Deudas').find(x=>x.id===p.deuda);
   if(d){const act=r2(Math.max(0,(+d.monto_actual||0)-(+p.cambio||0))),row={id:d.id,monto_actual:act,saldada:act>0?0:1};if(p.tipo==='suma')row.monto_total=r2(Math.max(0,(+d.monto_total||0)-(+p.cambio||0)));up('Deudas',row,true)}
@@ -1449,8 +1452,8 @@ const nCuenta=n=>['Ingresos','Egresos','Recurrentes'].reduce((s,t)=>s+D(t).filte
 function atajoTxt(tabla){const c=cuentas().find(x=>x.n!==AGG)||cuentas()[0],hoy=todayISO();
   const base={app:APP_ID,token:'TU_TOKEN',op:'upsert',table:tabla};
   const row=tabla==='Egresos'
-    ?{id:'atajo-'+hoy+' 14:03:22',cuenta:c.n,fecha:hoy,mes:hoy.slice(0,7),descripcion:'Café',categoria:'Gastos varios',moneda:c.m,monto:c.m==='ARS'?3500:4.5,venc:'',pagado:1,recurrente:0}
-    :{id:'atajo-'+hoy+' 14:03:22',cuenta:c.n,fecha:hoy,mes:hoy.slice(0,7),descripcion:'Venta',categoria:'',moneda:c.m,monto:c.m==='ARS'?25000:47,oferta:'',mercado:'',origen:'manual',ref:''};
+    ?{id:'atajo-FECHA_Y_HORA',cuenta:c.n,fecha:hoy,mes:hoy.slice(0,7),descripcion:'Café',categoria:'Gastos varios',moneda:c.m,monto:c.m==='ARS'?3500:4.5,venc:'',pagado:1,recurrente:0}
+    :{id:'atajo-FECHA_Y_HORA',cuenta:c.n,fecha:hoy,mes:hoy.slice(0,7),descripcion:'Venta',categoria:'',moneda:c.m,monto:c.m==='ARS'?25000:47,oferta:'',mercado:'',origen:'manual',ref:''};
   return JSON.stringify({...base,row})}
 const codeBox=(t,label)=>`<div class="codewrap"><div class="code">${esc(t)}</div><button class="btn" data-a="copy" data-t="${esc(t)}">${I('copy')}Copiar</button></div>`;
 /* Ajustes = lista agrupada estilo iOS: cada fila abre su sección en una subpantalla con "Atrás" (S.setSub). Las acciones (data-a) son las de siempre, solo cambia dónde se dibujan */
@@ -1476,10 +1479,10 @@ function settingsHTML(){const L=LS.get('lock',null);const host=(()=>{try{return 
    <div class="ln"><span>Copia de seguridad<small>Descarga todo en un archivo JSON</small></span><button class="btn" data-a="exportar">Descargar</button></div>
    <div class="ln"><span>Importar desde un archivo<small>Un .json de hasta 5 MB. Solo agrega lo que falta.</small></span><label class="btn wh" style="cursor:pointer">Elegir archivo<input type="file" id="impf" accept="application/json,.json" style="display:none"></label></div>
    <div class="ln"><span>Deudas y préstamos<small>Son los mismos de tu app Finanzas: lo que cargues o cambies acá aparece allá, y al revés. Por eso no se importan desde un archivo.</small></span></div></div></div><div class="card"><div class="sec"><h3>Ventas de Impultienda</h3><small>Exportá tus ventas de Impultienda en CSV y subilas acá cuando quieras. Se hace a mano y no gasta tokens. Cada tienda nueva pasa a ser un testeo.</small><div class="acts" style="justify-content:flex-start"><button class="btn wh" data-a="impVentas">Importar ventas desde un archivo</button></div></div></div>`,
-  atajos:`<div class="card"><div class="sec"><small>Para anotar sin abrir la app. En Atajos creá uno con la acción “Obtener contenido de URL”: método POST, cuerpo en texto, y pegá el texto de abajo. Reemplazá TU_TOKEN por tu token, y la fecha y el monto por las variables del atajo. La URL es la de tu Apps Script, la misma que usa la app.</small>
+  atajos:`<div class="card"><div class="sec"><small>Para anotar sin abrir la app. En Atajos creá uno con la acción “Obtener contenido de URL”: método POST, cuerpo en texto, y pegá el texto de abajo. Reemplazá TU_TOKEN por tu token, FECHA_Y_HORA (dentro del id) por la variable de fecha y hora actual del atajo, y la fecha y el monto por las variables del atajo. La URL es la de tu Apps Script, la misma que usa la app.</small>
    <div class="sec" style="margin:14px 0 0"><h3 style="margin-bottom:0">Egreso</h3>${codeBox(atajoTxt('Egresos'))}</div>
    <div class="sec" style="margin:14px 0 0"><h3 style="margin-bottom:0">Ingreso</h3>${codeBox(atajoTxt('Ingresos'))}</div>
-   <small style="display:block;margin-top:10px">El id tiene que ser distinto en cada uso (por ejemplo, la fecha y la hora). Si repetís un id, se reemplaza esa fila en vez de crear otra.</small></div></div>`,
+   <small style="display:block;margin-top:10px">El id tiene que ser distinto en cada uso: por eso FECHA_Y_HORA va reemplazada por la fecha y hora actual. Si repetís un id, se reemplaza esa fila en vez de crear otra.</small></div></div>`,
   acerca:`<div class="card"><div class="sec"><div class="ln"><span>Versión de la app<small>${esc(VERSION)}</small></span><button class="btn" data-a="updateApp">Actualizar</button></div>
    <div class="ln"><span>Pantallas<small>Restablecer el orden y tamaño de todas las tarjetas de este dispositivo</small></span><button class="btn dg" data-a="resetAll">Restablecer</button></div></div></div>`};
   if(sub)return `<div id="settings" class="subp"><button class="back" data-a="setBack">${I('chev')}Ajustes</button><h2 class="stit">${esc(sub[1])}</h2>${B[sub[0]]}</div>`;
@@ -1678,18 +1681,19 @@ function parseVentas(txt){const R=csvRows(txt);if(R.length<2)return{error:'el ar
   const C={f:col([/^fecha/,/fecha|date|creado|created/]),m:col([/^total$/,/^monto/,/^importe/,/amount|total|precio|price/]),id:col([/^id$/,/^id (de )?(la )?(venta|orden|pedido|order|transaccion|pago)/,/^(orden|pedido|order|nro|numero)/]),
     e:col([/estado|status/]),t:col([/tienda|store/]),p:col([/producto|product|oferta|offer/]),mo:col([/moneda|currency/]),pa:col([/pasarela|gateway|metodo|medio|method/]),pais:col([/pais|country/])};
   if(C.f<0||C.m<0)return{error:'no encontré las columnas de fecha y de monto o total. Exportá las ventas de Impultienda en CSV con esas columnas'};
-  const ok=/pag|paid|aprob|approv|complet|success|acredit/,mal=/reembols|refund|cancel|pend|fall|fail|rechaz|declin|devuel|impag|unpaid|not paid|no pag|sin pag|por pag|chargeback|contracargo|disput/,out=[],salt={estado:0,desconocido:0,monto:0,fecha:0};
+  const ok=/pag|paid|aprob|approv|complet|success|acredit/,mal=/reembols|refund|cancel|pend|fall|fail|rechaz|declin|devuel|impag|unpaid|not paid|no pag|sin pag|por pag|chargeback|contracargo|disput/,out=[],salt={estado:0,desconocido:0,monto:0,fecha:0,moneda:0};
   R.slice(1).forEach(r=>{const f=fechaVenta(r[C.f]),m=numVenta(r[C.m]);
     if(C.e>=0){const e=normH(r[C.e]);if(mal.test(e)){salt.estado++;return}if(!ok.test(e)){salt.desconocido++;return}}
     if(!(m>0)){salt.monto++;return}if(!f){salt.fecha++;return}
-    const raw=C.id>=0?String(r[C.id]||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40):'',mo=C.mo>=0?String(r[C.mo]||'').toUpperCase():'',pg=C.pa>=0?normH(r[C.pa]):'';
+    const raw=C.id>=0?String(r[C.id]||'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,40):'',mo=C.mo>=0?String(r[C.mo]||'').toUpperCase().trim():'',pg=C.pa>=0?normH(r[C.pa]):'',cur=/ARS/.test(mo)?'ARS':/USD|US\$|DOLAR/.test(mo)?'USD':/^EUR|€/.test(mo)?'EUR':/^[A-Z]{3}$/.test(mo)?'OTRA':'';
+    if(cur==='OTRA'){salt.moneda++;return}
     out.push({f,m,id:'impultienda-'+(raw||'imp'+hashVenta(r.join('|'))),ref:raw,tienda:C.t>=0?String(r[C.t]||'').trim():'',prod:C.p>=0?String(r[C.p]||'').trim():'',
-      mo:/ARS/.test(mo)?'ARS':/USD|US\$|DOLAR/.test(mo)?'USD':'',pais:C.pais>=0?String(r[C.pais]||'').trim().slice(0,3).toUpperCase():'',
+      mo:cur,pais:C.pais>=0?String(r[C.pais]||'').trim().slice(0,3).toUpperCase():'',
       og:/mercado\s*pago|\bmp\b/.test(pg)?'impultienda':/stripe|card|tarjeta/.test(pg)?'stripe':/whop|impul\s*pay/.test(pg)?'whop':/paypal|pay pal/.test(pg)?'paypal':''})});
-  return{ventas:out,salt,saltadas:salt.estado+salt.desconocido+salt.monto+salt.fecha,tieneTienda:C.t>=0&&out.some(v=>v.tienda)}}
+  return{ventas:out,salt,saltadas:salt.estado+salt.desconocido+salt.monto+salt.fecha+salt.moneda,tieneTienda:C.t>=0&&out.some(v=>v.tienda)}}
 ACT2.impVentas=()=>modal(`<h2>Importar ventas de Impultienda</h2><small>Exportá tus ventas desde Impultienda en formato CSV y subí el archivo acá. Tu app crea los ingresos con el nombre de la tienda (cada tienda nueva pasa a ser un testeo) y con el monto bruto: las comisiones las descuenta sola. Se hace a mano, cuando quieras, y no gasta tokens. Las ventas que ya estén cargadas se saltean.</small>
  <div class="acts" style="margin-top:14px"><button class="btn" data-a="closeM">Cancelar</button><label class="btn wh" style="cursor:pointer">Elegir el archivo CSV<input type="file" id="ventf" accept=".csv,.txt,text/csv,text/plain" style="display:none"></label></div><small id="ventmsg" style="display:block;margin-top:10px"></small>`);
-const saltosTxt=(s,ya)=>[[s.estado,'sin pagar, reembolsadas o canceladas'],[s.desconocido,'con estado desconocido'],[s.monto,'reembolsos o montos inválidos'],[s.fecha,'con fecha ilegible'],[ya,'ya cargadas']].filter(x=>x[0]>0).map(x=>x[0]+' '+x[1]).join(', ');
+const saltosTxt=(s,ya)=>[[s.estado,'sin pagar, reembolsadas o canceladas'],[s.desconocido,'con estado desconocido'],[s.monto,'reembolsos o montos inválidos'],[s.fecha,'con fecha ilegible'],[s.moneda,'en otra moneda'],[ya,'ya cargadas']].filter(x=>x[0]>0).map(x=>x[0]+' '+x[1]).join(', ');
 function ventasFile(f){const say=t=>{const m=$('#ventmsg');if(m)m.textContent=t};
   if(f.size>5*1024*1024){say('No se pudo: el archivo pesa más de 5 MB');return}
   const fr=new FileReader();fr.onerror=()=>say('No se pudo leer el archivo');
@@ -1698,19 +1702,21 @@ function ventasFile(f){const say=t=>{const m=$('#ventmsg');if(m)m.textContent=t}
     closeModal();setTimeout(()=>ventasConfirmar(p),300)};
   fr.readAsArrayBuffer(f)}
 function ventasConfirmar(p){const ya=new Set(D('Ingresos').map(r=>r.id)),nuevas=p.ventas.filter(v=>!ya.has(v.id)),fechas=p.ventas.map(v=>v.f).sort(),
-    tiendas=[...new Set(p.ventas.map(v=>v.tienda).filter(Boolean))],modef=p.ventas.find(v=>v.mo)?p.ventas.find(v=>v.mo).mo:'USD';
+    tiendas=[...new Set(p.ventas.map(v=>v.tienda).filter(Boolean))],modef=p.ventas.find(v=>v.mo)?p.ventas.find(v=>v.mo).mo:'USD',eurFila=nuevas.some(v=>v.mo==='EUR');
   if(!nuevas.length){toast('Todas esas ventas ya estaban cargadas');return}
   form({title:'Importar '+nuevas.length+(nuevas.length===1?' venta':' ventas'),ok:'Importar',fields:[
     {k:'tienda',l:p.tieneTienda?'Nombre de la tienda (vacío: usa el del archivo)':'Nombre de la tienda',v:p.tieneTienda?'':'',req:!p.tieneTienda,ph:'Ej: El método del reloj'},
-    {k:'moneda',l:'Moneda de las ventas',t:'select',opts:monedaOpts(modef),v:modef,half:1},
-    {k:'origen',l:'Pasarela (define la comisión)',t:'select',opts:[{v:'auto',l:'Según moneda'},{v:'impultienda',l:'Mercado Pago · 6,19%'},{v:'stripe',l:'Stripe · 5,4% + 0,30'},{v:'whop',l:'Whop · 5,99% + 0,30'},{v:'paypal',l:'PayPal'}],v:'auto',half:1}],
-   extra:`<div class="sub" style="margin-top:6px">${nuevas.length} ventas nuevas (${p.ventas.length-nuevas.length} ya estaban) del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length-1])}${tiendas.length?' · tiendas del archivo: '+esc(tiendas.slice(0,4).join(', ')):''}${p.saltadas?' · '+p.saltadas+' filas salteadas: '+esc(saltosTxt(p.salt)):''}. Nada se guarda hasta que toques Importar.</div>`,
-   onOk:o=>{const filas=nuevas.map(v=>{const mo=v.mo||o.moneda,nom=(o.tienda||v.tienda||v.prod||'').trim();if(!nom)return null;
+    {k:'moneda',l:'Moneda de las ventas',t:'select',opts:monedaOptsE(modef),v:modef,half:1},
+    {k:'origen',l:'Pasarela (define la comisión)',t:'select',opts:[{v:'auto',l:'Según moneda'},{v:'impultienda',l:'Mercado Pago · 6,19%'},{v:'stripe',l:'Stripe · 5,4% + 0,30'},{v:'whop',l:'Whop · 5,99% + 0,30'},{v:'paypal',l:'PayPal'}],v:'auto',half:1},
+    {...campoTasa(null),si:eurFila?undefined:{k:'moneda',v:'EUR'}}],
+   extra:`<div class="sub" style="margin-top:6px">${nuevas.length} ventas nuevas (${p.ventas.length-nuevas.length} ya estaban) del ${fmtFecha(fechas[0])} al ${fmtFecha(fechas[fechas.length-1])}${tiendas.length?' · tiendas del archivo: '+esc(tiendas.slice(0,4).join(', ')):''}${p.saltadas?' · '+p.saltadas+' filas salteadas: '+esc(saltosTxt(p.salt)):''}. Nada se guarda hasta que toques Importar.${eurFila?' Hay ventas en euros: se guardan en euros con el cambio de abajo.':''}</div>`,
+   onOk:o=>{if((eurFila||o.moneda==='EUR')&&!eurOk(o.tasa)){toast('Poné el cambio del euro (USD por 1 €)');return false}
+    const filas=nuevas.map(v=>{const mo=v.mo||o.moneda,nom=(o.tienda||v.tienda||v.prod||'').trim();if(!nom)return null;
       const og=v.og||(o.origen!=='auto'?o.origen:(mo==='ARS'?'impultienda':'stripe'));
-      return{id:v.id,cuenta:mo==='ARS'?'ARS':'YHWH Power',fecha:v.f,mes:v.f.slice(0,7),descripcion:('Venta '+nom).slice(0,80),categoria:'Ventas',moneda:mo,monto:v.m,oferta:'',mercado:v.pais||'',origen:og,ref:v.ref,notas:'Importado de Impultienda'}}).filter(Boolean);
+      return{id:v.id,cuenta:mo==='ARS'?'ARS':mo==='EUR'?cuentaUsd():'YHWH Power',fecha:v.f,mes:v.f.slice(0,7),descripcion:('Venta '+nom).slice(0,80),categoria:'Ventas',moneda:mo,monto:v.m,oferta:'',mercado:v.pais||'',origen:og,ref:v.ref,notas:mo==='EUR'?conTasa('Importado de Impultienda',o.tasa):'Importado de Impultienda'}}).filter(Boolean);
     if(!filas.length){toast('Falta el nombre de la tienda');return false}
     for(let i=0;i<filas.length;i+=300)upMany('Ingresos',filas.slice(i,i+300));render();const sk=saltosTxt(p.salt,p.ventas.length-nuevas.length);
-    setTimeout(()=>modal(`<h2>Importación lista</h2><div class="sub"><b>${filas.length} ventas importadas.</b>${sk?' Salteadas: '+esc(sk)+'.':' No se salteó ninguna.'}</div><div class="acts"><button class="btn wh" data-a="closeM">Listo</button></div>`),350)}})}
+    setTimeout(()=>modal(`<h2>Importación lista</h2><div class="sub"><b>${filas.length} ventas importadas.</b>${sk?' Salteadas: '+esc(sk)+'.':' No se salteó ninguna.'}</div><div class="acts"><button class="btn wh" data-a="closeM">Listo</button></div>`),350)}});if(eurFila){const el=$('#f_tasa');if(el)autoTasa(el)}}
 
 /* ===== bloqueo (PIN + Face ID) ===== */
 async function sha(s){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(s));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('')}

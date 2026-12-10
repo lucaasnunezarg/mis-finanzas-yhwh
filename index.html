@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-+GZaS1Utkesv0998jUNS0IVHD/uOtUWraPjXXAvnzYI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-C6Dk8vpRqmZ8mahPywCpoxpnbu4xSFwElTsUVFzmiis='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Mis Finanzas YHWH">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@800;900&family=Noto+Color+Emoji&display=swap">
 <style>/* ===== Mis Finanzas YHWH · negro con azul #1F1EBA ===== */
 :root{color-scheme:dark;--bg:#050506;--card:#0e0e11;--card2:#12121c;--bd:#262675;--bdc:#2a2ac8;--bd2:#34348f;--mut:#8b8b9a;--mut2:#a1a1b1;--txt:#f4f4fb;--blue:#1F1EBA;--blue2:#3b3af0;--lav:#8c8cff;--lab:#7b7bf7;--fx:linear-gradient(180deg,rgba(31,30,186,.20) 0,rgba(31,30,186,.11) 90px,rgba(31,30,186,.04) 170px,transparent 240px),linear-gradient(rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px,linear-gradient(90deg,rgba(255,255,255,.035) 1px,transparent 1px) 0 0/44px 44px;--ok:#2ee6a6;--warn:#ffb020;--bad:#ff8a9a;--r:22px;--ease:cubic-bezier(.22,.8,.3,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
@@ -433,6 +433,8 @@ button,[role=button],.nv,.pb,.chk,.ib,.btn,.acc button,.tg button,a{touch-action
   .more::after{inset:-10px 0}
   .codewrap .btn::after{inset:-8px}
 }
+.flag{font-family:'Noto Color Emoji'}
+#f_p{font-family:Inter,'Noto Color Emoji',system-ui,sans-serif}
 </style></head><body>
 <div id="app"><aside id="side"></aside><main id="main"><header id="top"></header><div id="view" class="grid"></div></main></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lum" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.299 0.587 0.114 0 0"/></filter></svg>
@@ -1033,8 +1035,26 @@ W.heroE=()=>{const P=PD(),L=egresosP(P),t=sumV(L,vEgr);const[pg,n]=cnt(L);
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn bk" data-a="addEgr">${I('plus')}Nuevo egreso</button><button class="btn out" data-a="cargarRec" data-p="${monthOfP(P)}">${I('repeat')}Cargar recurrentes</button><button class="btn out" data-a="dupMes">${I('dup')}Duplicar mes</button></div></div>`};
 W.listaE=(full)=>{const L=egresosP(PD());return `<div class="card">${hdr('Egresos del período',addBtn('addEgr','','Nuevo','wh'),'listaE')}${L.length?`<small>${cnt(L)[0]} de ${L.length} pagados</small>`:''}${egrTable(L,full,10,'Sin egresos en este período','listaE')}${L.length?totEgrRow(L,'TOTAL PAGADO'):''}</div>`};
 /* ---- testeos: plata invertida y ganada en pruebas (Testeo 1, Testeo 2…). Vive aparte: NUNCA se suma a egresos, ingresos ni balance ---- */
-const TST_E={curso:'EN CURSO',ganador:'GANADOR',descartado:'DESCARTADO'};
-const TST_C={pos:'#2ee6a6',neg:'#ff6b6b'};
+const TST_E={curso:'EN CURSO',ganador:'GANADOR',perdido:'PERDIDO',descartado:'DESCARTADO'};
+const TST_C={pos:'#2ee6a6',neg:'#ff6b6b',desc:'#ffa24c'};
+/* país donde corrió la oferta (código ISO de 2 letras): [código, nombre, idioma por defecto] */
+const PAISES=[['AR','Argentina','es'],['ES','España','es'],['MX','México','es'],['CO','Colombia','es'],['CL','Chile','es'],['PE','Perú','es'],['UY','Uruguay','es'],['EC','Ecuador','es'],['US','Estados Unidos','en'],['IT','Italia','it'],['PL','Polonia','pl'],['DE','Alemania','de'],['AT','Austria','de'],['CH','Suiza','de'],['FR','Francia','fr'],['PT','Portugal','pt'],['BR','Brasil','pt'],['GB','Reino Unido','en'],['NL','Países Bajos','nl'],['BE','Bélgica','nl'],['RO','Rumania','ro'],['CZ','República Checa','cs'],['HU','Hungría','hu'],['GR','Grecia','el'],['SE','Suecia','sv']];
+const IDIOMAS={es:'Español',it:'Italiano',pl:'Polaco',de:'Alemán',fr:'Francés',pt:'Portugués',en:'Inglés',nl:'Neerlandés',ro:'Rumano',cs:'Checo',hu:'Húngaro',el:'Griego',sv:'Sueco'};
+const paisOk=c=>/^[A-Z]{2}$/.test(String(c||''));
+const paisN=c=>{const x=PAISES.find(y=>y[0]===c);return x?x[1]:c};
+const paisL=c=>{const x=PAISES.find(y=>y[0]===c);return x?x[2]:''};
+const tstFlagTxt=c=>paisOk(c)?String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65,0x1F1E6+c.charCodeAt(1)-65):'';
+const tstFlag=c=>paisOk(c)?`<span class="flag" aria-hidden="true">${esc(tstFlagTxt(c))}</span>`:'';
+/* País y idioma que se muestran: lo guardado o, si no hay, el mercado más frecuente de las ventas (solo mostrar: no escribe nada) */
+function tstPais(t){if(paisOk(t.p))return t.p;const c={};(t.i||[]).forEach(x=>{const m=String(x.pa||'').toUpperCase();if(paisOk(m))c[m]=(c[m]||0)+1});
+  return Object.keys(c).sort((a,b)=>c[b]-c[a]||a.localeCompare(b))[0]||''}
+const tstIdi=t=>IDIOMAS[t.l]?t.l:paisL(tstPais(t));
+const tstFecha=f=>{const m=/^(\d{4})-(\d{2})-(\d{2})/.exec(String(f||''));return m?Date.UTC(+m[1],+m[2]-1,+m[3]):NaN};
+/* días que estuvo activa la oferta, contando el primero y el último (fechas en UTC para que no dé ±1) */
+function tstDias(t){const fs=[...(t.g||[]),...(t.i||[])].map(x=>tstFecha(x.f)).filter(n=>!isNaN(n));
+  const a=!isNaN(tstFecha(t.d))?tstFecha(t.d):(fs.length?Math.min(...fs):NaN);
+  const b=!isNaN(tstFecha(t.h))?tstFecha(t.h):(tstEst(t)==='curso'?tstFecha(todayISO()):(fs.length?Math.max(...fs):NaN));
+  if(isNaN(a)||isNaN(b))return 0;const n=Math.round((b-a)/864e5)+1;return n>0?n:0}
 const tests=()=>{const a=cfg('testeos',[]);return Array.isArray(a)?a:[]};
 const tstEst=t=>TST_E[t.e]?t.e:'curso';
 const vTG=g=>conv(g.m,g.mo||'USD',String(g.f||'').slice(0,7)||curMes(),g.ta);
@@ -1042,7 +1062,7 @@ const tstTot=t=>sumV(t.g||[],vTG);
 const tstIng=t=>sumV(t.i||[],vTG);
 const tstRes=t=>subV(tstIng(t),tstTot(t));
 const tstCol=v=>(S.cur==='ars'?v.ars:S.cur==='usd'?v.usd:(mainC()==='usd'?v.usd:v.ars))>=0?TST_C.pos:TST_C.neg;
-const tstChip=t=>{const e=tstEst(t),c=e==='ganador'?TST_C.pos:e==='descartado'?TST_C.neg:'#9a9ab0';return `<span class="chip" style="background:${c}22;color:${c}">${TST_E[e]}</span>`};
+const tstChip=t=>{const e=tstEst(t),c=e==='ganador'?TST_C.pos:e==='perdido'?TST_C.neg:e==='descartado'?TST_C.desc:'#9a9ab0';return `<span class="chip" style="background:${c}22;color:${c}">${TST_E[e]}</span>`};
 function saveTests(a){if(JSON.stringify(a).length>28000){toast('No entran más datos de testeos: borrá testeos viejos');return false}setCfg('testeos',a);return true}
 const tstKey=x=>String(x||'').trim().toLowerCase();
 const ofertaDe=r=>String(r.descripcion||'').replace(/^\s*venta\s+/i,'').trim();
@@ -1058,25 +1078,31 @@ function testsAll(){const L=tests().map(t=>({...t,g:(t.g||[]).map(x=>({...x})),i
     if(!t&&cand.length)return;
     if(!t)t=nuevos[k]||(nuevos[k]={id:'v:'+k,n:'',k:ofertaDe(r),e:'curso',g:[],i:[],auto:1,f0:r.fecha});
     if(t.f0&&r.fecha<t.f0)t.f0=r.fecha;
-    t.i.push({id:r.id,d:ofertaDe(r),m:netoIng(r),mo:r.moneda||'USD',f:r.fecha,vta:1,...(r.moneda==='EUR'?{ta:tasaDe(r)}:{})})});
-  let n=L.reduce((m,t)=>Math.max(m,tstNum(t.n)),0);
-  Object.values(nuevos).sort((a,b)=>String(a.f0).localeCompare(String(b.f0))||a.k.localeCompare(b.k)).forEach(t=>{t.n='Testeo '+(++n);L.push(t)});
-  return L.sort((a,b)=>String(a.n).localeCompare(String(b.n),'es',{numeric:true}))}
+    t.i.push({id:r.id,d:ofertaDe(r),m:netoIng(r),mo:r.moneda||'USD',f:r.fecha,vta:1,pa:r.mercado,...(r.moneda==='EUR'?{ta:tasaDe(r)}:{})})});
+  /* los virtuales nuevos toman los números libres más bajos (por fecha de su primera venta) */
+  const usados=new Set(L.map(t=>tstNum(t.n)));let n=0;
+  Object.values(nuevos).sort((a,b)=>String(a.f0).localeCompare(String(b.f0))||a.k.localeCompare(b.k)).forEach(t=>{do n++;while(usados.has(n));usados.add(n);t.n='Testeo '+n;L.push(t)});
+  return L.sort((a,b)=>String(b.n).localeCompare(String(a.n),'es',{numeric:true}))}
 /* un testeo que todavía no está guardado (sale de egresos o de ventas) se guarda recién cuando le cargás algo o lo editás */
 function materTest(a,id,L){let d=a.find(x=>x.id===id);if(!d){const v=L.find(x=>x.id===id);if(!v)return null;d={id:uid(),n:v.n,e:v.e,k:v.k||'',g:[],i:[]};a.push(d)}d.g=d.g||[];d.i=d.i||[];return d}
 const tstVirt=id=>/^[av]:/.test(String(id||''));
-function formTest(id){const v=id&&tstVirt(id)?testsAll().find(x=>x.id===id):null,t=id&&!v?tests().find(x=>x.id===id):null;
-  form({title:t?'Editar testeo':'Nuevo testeo',fields:[
-   {k:'n',l:'Nombre del testeo',v:t?t.n:(v&&v.n),req:1,ph:'Ej: Testeo 2'},
-   {k:'e',l:'Estado (lo decidís vos)',t:'select',opts:[{v:'curso',l:'En curso'},{v:'ganador',l:'Ganador'},{v:'descartado',l:'Perdedor / descartado'}],v:t?tstEst(t):'curso'},
-   {k:'k',l:'Oferta o tienda de las ventas (para vincular los ingresos)',v:t?t.k:(v&&v.k),ph:'Ej: Protocolo Hormona Dormida +40'},
-   {k:'d',l:'Desde (opcional)',t:'date',v:t&&t.d||'',half:1},{k:'h',l:'Hasta (opcional)',t:'date',v:t&&t.h||'',half:1}],
+function formTest(id){const v=id&&tstVirt(id)?testsAll().find(x=>x.id===id):null,t=id&&!v?tests().find(x=>x.id===id):null,b=t?testsAll().find(x=>x.id===t.id)||t:v;
+  const pa0=b?tstPais(b):'',nuevoN='Testeo '+(testsAll().reduce((m,x)=>Math.max(m,tstNum(x.n)),0)+1);let prev=pa0;
+  form({title:b?'Editar testeo':'Nuevo testeo',fields:[
+   {k:'n',l:'Nombre del testeo',v:b?b.n:nuevoN,req:1,ph:'Ej: Testeo 2'},
+   {k:'e',l:'Estado (lo decidís vos)',t:'select',opts:[{v:'curso',l:'En curso'},{v:'ganador',l:'Ganador'},{v:'perdido',l:'Perdido'},{v:'descartado',l:'Descartado'}],v:b?tstEst(b):'curso'},
+   {k:'k',l:'Oferta o tienda de las ventas (para vincular los ingresos)',v:b?b.k:'',ph:'Ej: Protocolo Hormona Dormida +40'},
+   {k:'p',l:'País donde corrió la oferta',t:'select',opts:[{v:'',l:'Sin definir'},...PAISES.map(x=>({v:x[0],l:tstFlagTxt(x[0])+' '+x[1]}))],v:pa0,half:1,
+    on:fm=>{const el=fm.elements.p,li=fm.elements.l;if(!li)return;if(!li.value||li.value===paisL(prev))li.value=paisL(el.value);prev=el.value}},
+   {k:'l',l:'Idioma',t:'select',opts:[{v:'',l:'Sin definir'},...Object.keys(IDIOMAS).map(c=>({v:c,l:IDIOMAS[c]}))],v:b?tstIdi(b):'',half:1},
+   {k:'d',l:'Desde (opcional)',t:'date',v:b&&b.d||'',half:1},{k:'h',l:'Hasta (opcional)',t:'date',v:b&&b.h||'',half:1}],
    extra:'<div class="sub" style="margin-top:6px">Las ventas con ese nombre se suman solas a este testeo, ya netas de comisión. Siguen contando en tus ingresos reales.</div>',
-   onOk:o=>{const a=JSON.parse(JSON.stringify(tests())),n=o.n.slice(0,40),k=String(o.k||'').slice(0,60);if(t){const x=a.find(y=>y.id===t.id);if(x){x.n=n;x.e=o.e;x.k=k;x.d=o.d||'';x.h=o.h||''}}else a.push({id:uid(),n,e:o.e,k,d:o.d||'',h:o.h||'',g:v?[]:[],i:[]});return saveTests(a)},
+   onOk:o=>{const a=JSON.parse(JSON.stringify(tests())),n=o.n.slice(0,40),k=String(o.k||'').slice(0,60),p=PAISES.some(x=>x[0]===o.p)?o.p:'',l=IDIOMAS[o.l]?o.l:'';
+    if(t){const x=a.find(y=>y.id===t.id);if(x){x.n=n;x.e=o.e;x.k=k;x.d=o.d||'';x.h=o.h||'';x.p=p;x.l=l}}else a.push({id:uid(),n,e:o.e,k,d:o.d||'',h:o.h||'',p,l,g:[],i:[]});return saveTests(a)},
    onDel:t?()=>saveTests(tests().filter(x=>x.id!==t.id)):null})}
 /* gasto (kind g) o ingreso (kind i) cargado a mano en un testeo */
 function formTM(kind,tid,gid){const L=testsAll();if(!L.length){toast('Primero creá un testeo');formTest();return}
-  const gasto=kind==='g',t0=L.find(x=>x.id===tid)||L[L.length-1],g=gid?(t0[kind]||[]).find(x=>x.id===gid&&!x.egr&&!x.vta):null;
+  const gasto=kind==='g',t0=L.find(x=>x.id===tid)||L[0],g=gid?(t0[kind]||[]).find(x=>x.id===gid&&!x.egr&&!x.vta):null;
   const back=id=>setTimeout(()=>ACT.verTest(id),330);
   form({title:g?(gasto?'Editar gasto del testeo':'Editar ingreso del testeo'):(gasto?'Gasto de testeo':'Ingreso de testeo'),fields:[
    {k:'t',l:'Testeo',t:'select',opts:L.map(x=>({v:x.id,l:x.n})),v:t0.id},
@@ -1090,12 +1116,12 @@ function formTM(kind,tid,gid){const L=testsAll();if(!L.length){toast('Primero cr
    onDel:g?()=>{const a=JSON.parse(JSON.stringify(tests()));a.forEach(x=>{x[kind]=(x[kind]||[]).filter(y=>y.id!==g.id)});if(saveTests(a))back(t0.id)}:null})}
 const formTG=(tid,gid)=>formTM('g',tid,gid),formTI=(tid,gid)=>formTM('i',tid,gid);
 const tstRow=t=>{const gt=tstTot(t),it=tstIng(t),res=subV(it,gt),ng=(t.g||[]).length,ni=(t.i||[]).length;
-  return `<div class="tr tst" data-rt="verTest" data-p="${esc(t.id)}" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${esc(t.n)} ${tstChip(t)}</span><span class="d sm2">Egresó ${AA(gt)} · Ingresó ${AA(it)}</span><span class="d sm2">${ng} ${ng===1?'gasto':'gastos'} · ${ni} ${ni===1?'ingreso':'ingresos'}${t.k?' · '+esc(t.k):''}</span></span><span class="r"><b style="color:${tstCol(res)}">${AA(res)}</b></span></div>`};
+  return `<div class="tr tst" data-rt="verTest" data-p="${esc(t.id)}" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d">${tstFlag(tstPais(t))}${tstPais(t)?' ':''}${esc(t.n)} ${tstChip(t)}</span><span class="d sm2">Egresó ${AA(gt)} · Ingresó ${AA(it)}</span><span class="d sm2">${ng} ${ng===1?'gasto':'gastos'} · ${ni} ${ni===1?'ingreso':'ingresos'}${tstDias(t)?' · '+tstDias(t)+(tstDias(t)===1?' día':' días'):''}${tstIdi(t)?' · '+esc(IDIOMAS[tstIdi(t)]):''}${t.k?' · '+esc(t.k):''}</span></span><span class="r"><b style="color:${tstCol(res)}">${AA(res)}</b></span></div>`};
 W.tst=(full)=>{const L=testsAll(),gt=L.reduce((s,t)=>addV(s,tstTot(t)),Z()),it=L.reduce((s,t)=>addV(s,tstIng(t)),Z()),res=subV(it,gt);
   return `<div class="card">${hdr('Testeos',addBtn('addTest','','Nuevo testeo','wh'),L.length>6?'tst':'')}${L.length?`<small>Tablero aparte: no se suma a tus egresos, ingresos ni balance</small>
+   <div class="acts" style="justify-content:flex-start"><button class="btn wh" data-a="addTG" data-p="">${I('plus')}Cargar gasto</button><button class="btn" data-a="addTI" data-p="">${I('plus')}Cargar ingreso</button></div>
    <div class="tb" style="margin-top:8px"><div class="tr" style="--c:1fr auto"><span class="mut">Egresó en testeos</span><span class="r"><b>${AA(gt)}</b></span></div><div class="tr" style="--c:1fr auto"><span class="mut">Ingresó (neto de comisiones)</span><span class="r"><b>${AA(it)}</b></span></div><div class="tr tot" style="--c:1fr auto"><span>Resultado</span><span class="r" style="color:${tstCol(res)}">${AA(res)}</span></div></div>
-   <div class="tb" style="margin-top:10px">${lim(L,full,6).map(tstRow).join('')}</div>${moreRow(L.length,6,'tst',full)}
-   <div class="acts" style="justify-content:flex-start"><button class="btn wh" data-a="addTG" data-p="">${I('plus')}Cargar gasto</button><button class="btn" data-a="addTI" data-p="">${I('plus')}Cargar ingreso</button></div>`
+   <div class="tb" style="margin-top:10px">${lim(L,full,6).map(tstRow).join('')}</div>${moreRow(L.length,6,'tst',full)}`
    :empty('Cargá tus testeos (Testeo 1, Testeo 2…) con lo que gastaste y lo que ingresó en cada uno. No se suma a tus egresos.',`<div style="margin-top:10px">${addBtn('addTest','','Crear el primero','wh')}</div>`)}</div>`};
 const rowTG=t=>g=>`<div class="tr" data-rt="${g.egr?'edEgr':'edTG'}" data-p="${esc(g.egr?g.id:t.id+'|'+g.id)}" style="--c:48px minmax(0,1fr) auto"><span class="mut">${fmtFecha(g.f)}</span><span class="d2"><span class="d">${esc(g.d)}</span>${g.egr?'<span class="d sm2">cargado como egreso</span>':''}</span><span class="r"><b>${AM(money(g.m,g.mo||'USD'))}</b></span></div>`;
 const rowTI=t=>g=>`<div class="tr" data-rt="${g.vta?'edIng':'edTI'}" data-p="${esc(g.vta?g.id:t.id+'|'+g.id)}" style="--c:48px minmax(0,1fr) auto"><span class="mut">${fmtFecha(g.f)}</span><span class="d2"><span class="d">${esc(g.d)}</span>${g.vta?'<span class="d sm2">venta cargada · neta de comisión</span>':''}</span><span class="r"><b>${AM(money(g.m,g.mo||'USD'))}</b></span></div>`;
@@ -1266,13 +1292,13 @@ ACT.pay=id=>{const e=D('Egresos').find(x=>x.id===id);if(e)up('Egresos',{id,pagad
 ACT.addIng=()=>formIng();ACT.edIng=id=>formIng(id);ACT.delIng=id=>delAsk('¿Eliminar este ingreso?','Ingresos',id);
 ACT.addEgr=()=>formEgr();ACT.edEgr=id=>formEgr(id);ACT.delEgr=id=>delAsk('¿Eliminar este egreso?','Egresos',id);
 ACT.addRec=()=>formRec();ACT.edRec=id=>formRec(id);ACT.delRec=id=>delAsk('¿Eliminar este recurrente? Los egresos que ya cargaste quedan.','Recurrentes',id);
-ACT.verTest=id=>{const t=testsAll().find(x=>x.id===id);if(!t)return;const ord=(a,b)=>String(b.f).localeCompare(String(a.f)),g=(t.g||[]).slice().sort(ord),ing=(t.i||[]).slice().sort(ord),gt=tstTot(t),it=tstIng(t),res=subV(it,gt),rg=t.d||t.h?' · del '+(t.d?fmtFecha(t.d):'…')+' al '+(t.h?fmtFecha(t.h):'hoy'):'';
+ACT.verTest=id=>{const t=testsAll().find(x=>x.id===id);if(!t)return;const ord=(a,b)=>String(b.f).localeCompare(String(a.f)),g=(t.g||[]).slice().sort(ord),ing=(t.i||[]).slice().sort(ord),gt=tstTot(t),it=tstIng(t),res=subV(it,gt),dd=tstDias(t),pa=tstPais(t),idi=tstIdi(t),meta=[pa?tstFlag(pa)+' '+esc(paisN(pa)):'',idi?esc(IDIOMAS[idi]):'',dd?'Activa '+dd+(dd===1?' día':' días'):''].filter(Boolean).join(' · '),rg=t.d||t.h?' · del '+(t.d?fmtFecha(t.d):'…')+' al '+(t.h?fmtFecha(t.h):'hoy'):'';
   modal(`<div class="mhead"><span class="t">${esc(t.n)} ${tstChip(t)}</span><button class="ib sm" data-a="closeM" aria-label="Cerrar">${I('x')}</button></div>
-   <div class="sub">${t.k?'Ventas de «'+esc(t.k)+'»'+rg+' · ':''}no se suma a tus egresos ni a tus ingresos</div>
+   ${meta?`<div class="sub">${meta}</div>`:''}<div class="sub">${t.k?'Ventas de «'+esc(t.k)+'»'+rg+' · ':''}no se suma a tus egresos ni a tus ingresos</div>
+      <div class="acts" style="flex-wrap:wrap"><button class="btn wh" data-a="tAudio" data-p="${esc(t.id)}|gasto">${I('mic')}Gasto por audio</button><button class="btn wh" data-a="tAudio" data-p="${esc(t.id)}|ingreso">${I('mic')}Ingreso por audio</button><button class="btn" data-a="addTG" data-p="${esc(t.id)}">Gasto a mano</button><button class="btn" data-a="addTI" data-p="${esc(t.id)}">Ingreso a mano</button><button class="btn" data-a="edTest" data-p="${esc(t.id)}">Editar testeo</button></div>
    <div class="tb" style="margin-top:8px"><div class="tr" style="--c:1fr auto"><span class="mut">Egresó</span><span class="r"><b>${AA(gt)}</b></span></div><div class="tr" style="--c:1fr auto"><span class="mut">Ingresó (neto de comisiones)</span><span class="r"><b>${AA(it)}</b></span></div><div class="tr tot" style="--c:1fr auto"><span>Resultado</span><span class="r" style="color:${tstCol(res)}">${AA(res)}</span></div></div>
    <small style="display:block;margin:14px 0 4px">GASTOS</small><div class="tb">${g.length?g.map(rowTG(t)).join(''):empty('Sin gastos cargados')}<div class="tr tot" style="--c:1fr auto"><span>TOTAL EGRESADO</span><span class="r">${AA(gt)}</span></div></div>
-   <small style="display:block;margin:14px 0 4px">INGRESOS (NETOS DE COMISIÓN)</small><div class="tb">${ing.length?ing.map(rowTI(t)).join(''):empty('Sin ingresos todavía')}<div class="tr tot" style="--c:1fr auto"><span>TOTAL INGRESADO</span><span class="r">${AA(it)}</span></div></div>
-   <div class="acts" style="flex-wrap:wrap"><button class="btn wh" data-a="tAudio" data-p="${esc(t.id)}|gasto">${I('mic')}Gasto por audio</button><button class="btn wh" data-a="tAudio" data-p="${esc(t.id)}|ingreso">${I('mic')}Ingreso por audio</button><button class="btn" data-a="addTG" data-p="${esc(t.id)}">Gasto a mano</button><button class="btn" data-a="addTI" data-p="${esc(t.id)}">Ingreso a mano</button><button class="btn" data-a="edTest" data-p="${esc(t.id)}">Editar testeo</button></div>`,true)};
+   <small style="display:block;margin:14px 0 4px">INGRESOS (NETOS DE COMISIÓN)</small><div class="tb">${ing.length?ing.map(rowTI(t)).join(''):empty('Sin ingresos todavía')}<div class="tr tot" style="--c:1fr auto"><span>TOTAL INGRESADO</span><span class="r">${AA(it)}</span></div></div>`,true)};
 ACT.addTest=()=>formTest();ACT.edTest=id=>formTest(id);ACT.addTG=id=>formTG(id);ACT.edTG=p=>{const[t,g]=String(p).split('|');formTG(t,g)};ACT.addTI=id=>formTI(id);ACT.edTI=p=>{const[t,g]=String(p).split('|');formTI(t,g)};
 ACT.addSaldo=()=>formSaldo();ACT.edSaldo=id=>formSaldo(id);ACT.delSaldo=id=>delAsk('¿Eliminar este saldo?','Saldos',id);
 ACT.edCot=m=>formCot(m);

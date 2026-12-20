@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-jzeysr/9oGYqj4WJtF8TClThessR5erPKt6k10Nr5QI='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uozSop0PPwvn7H4Lx3ABVm5q2xx28HA+JjaIU575zrM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -325,6 +325,41 @@ body.fab-open #fabm button{opacity:1;transform:none;transition-delay:calc(var(--
 #bnav{display:none}
 /* ===== celular ===== */
 @media(min-width:861px){.mo{display:none!important}}
+.fbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;max-width:156px;padding:3px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);text-align:left;transition:background .2s,transform .12s}
+.fbtn:active{transform:scale(.96)}
+.fbtn small{font-size:11px;line-height:1.1;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mut)}
+.fbtn span{display:flex;align-items:center;gap:3px;max-width:100%;font-size:13px;font-weight:700;line-height:1.25;color:var(--txt);white-space:nowrap}
+.fbtn svg{flex:0 0 auto;width:14px;height:14px;color:var(--lav)}
+.mnu .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 4px;border-bottom:1px solid #15151f;font-size:14px;font-weight:600;color:var(--txt);text-align:left}
+.mnu .opt:last-child{border-bottom:0}.mnu .opt.on{color:var(--lav)}.mnu .opt svg{width:20px;height:20px}
+/* Tablero: botón Tienda del hero; barras de la cascada y etiqueta verde */
+.glw{position:relative;width:100%;max-width:480px;margin:2px auto 0}
+.glc{display:block;width:100%;aspect-ratio:1;height:auto}
+.gllay{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.gll{position:absolute;left:0;top:0;visibility:hidden;display:flex;align-items:center;gap:5px;padding:2px 8px;border-radius:999px;background:rgba(5,5,20,.88);border:1px solid var(--bd2);font-size:10px;font-weight:700;color:#fff;white-space:nowrap;will-change:transform}
+.pcg{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.pc{min-width:0;background:#ffffff0d;border:1px solid var(--bd);border-radius:16px;padding:10px 12px}
+.pc1{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;min-width:0}
+.pd{display:block;width:8px;height:8px;border-radius:50%;flex:none}
+.pnm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc2{display:flex;justify-content:space-between;align-items:baseline;margin-top:4px}
+.pc2 b{font-family:Montserrat,Inter,sans-serif;font-weight:900;font-size:22px}
+.pc2 span{font-size:12px;color:var(--mut2)}
+.pbar{height:5px;border-radius:3px;background:#ffffff14;margin-top:8px;overflow:hidden}
+.pbar i{display:block;height:100%;border-radius:3px}
+.pl{margin-top:10px}
+.pr{display:flex;align-items:center;gap:8px;padding:9px 2px;border-top:1px solid #15151f;font-size:13px}
+.pr .pnm{flex:1}.pr b{font-weight:800}
+.pr .pp{width:54px;text-align:right;color:var(--mut2);font-size:12px}
+.pl:not(.open) .pr.px{display:none}
+.chip.ok{border-color:#145a43;background:#2ee6a618;color:var(--ok)}
+.wf{margin-top:16px}
+.wf .wl{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:700}
+.wf .wl small{font-weight:500;color:var(--mut2)}
+.wf .wb{position:relative;height:12px;border-radius:999px;background:#ffffff12;margin-top:6px;overflow:hidden}
+.wf .wb i{position:absolute;top:0;bottom:0;border-radius:999px}
+.wf-f .wb i{background:var(--lav)}.wf-g .wb i{background:var(--bad)}.wf-c .wb i{background:var(--warn)}.wf-p .wb i{background:var(--ok)}
+.wf-g .wa{color:var(--bad)}.wf-c .wa{color:var(--warn)}.wf-p .wa{color:var(--ok)}
 @media(max-width:860px){
   html{scrollbar-gutter:auto}
   #side{display:none}
@@ -340,13 +375,6 @@ body.fab-open #fabm button{opacity:1;transform:none;transition-delay:calc(var(--
   .tg,.acc{display:none}
   .brk{display:block;order:2;flex:0 0 100%;height:0;margin-top:-10px}
   .fm{display:flex;order:4;gap:8px;flex:0 0 auto}
-  .fbtn{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;min-height:44px;max-width:156px;padding:3px 12px;border-radius:14px;background:var(--card);border:1px solid var(--bd);text-align:left;transition:background .2s,transform .12s}
-  .fbtn:active{transform:scale(.96)}
-  .fbtn small{font-size:11px;line-height:1.1;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--mut)}
-  .fbtn span{display:flex;align-items:center;gap:3px;max-width:100%;font-size:13px;font-weight:700;line-height:1.25;color:var(--txt);white-space:nowrap}
-  .fbtn svg{flex:0 0 auto;width:14px;height:14px;color:var(--lav)}
-  .mnu .opt{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:52px;padding:0 4px;border-bottom:1px solid #15151f;font-size:14px;font-weight:600;color:var(--txt);text-align:left}
-  .mnu .opt:last-child{border-bottom:0}.mnu .opt.on{color:var(--lav)}.mnu .opt svg{width:20px;height:20px}
   .trow2{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px}
   .acc{overflow-x:auto;scrollbar-width:none;flex-wrap:nowrap}.acc::-webkit-scrollbar{display:none}
   .per{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none;margin:0 -14px;padding:0 14px 2px}
@@ -493,7 +521,7 @@ const esYHWH=r=>!!r&&r.app===APP_ID;
 let srvOk=false;
 const marcarOk=()=>{srvOk=true;LS.set('srv',hash(CFG.url))};
 const OTRA_APP='Esa URL y ese token son de otra app, no de Mis Finanzas YHWH. No se escribió nada en esa planilla y se borró de este dispositivo lo que se había mostrado. Conectá la app con la URL y el token del proyecto APP MIS FINANZAS YHWH.';
-function otraApp(){queue=[];S.data={};S.cfg={};S.live=false;S.syncing=false;srvOk=false;CFG.url='';CFG.token='';
+function otraApp(){TAB.rows=null;TAB.ok=false;TAB.desde='';TAB.p=null;queue=[];S.data={};S.cfg={};S.live=false;S.syncing=false;srvOk=false;CFG.url='';CFG.token='';
   ['url','token','cache','cachecfg','queue','srv'].forEach(LS.del);setSync();render();showSetup(OTRA_APP)}
 /* sin respuesta a tiempo se corta y se trata como un fallo de red (la cola no se pierde): 30 s, y 90 s para foto y audio (la IA tarda más) */
 async function apiPost(body){
@@ -541,7 +569,7 @@ async function load(){
     S.data=r.data;S.cfg=r.data.Config||{};delete S.data.Config;delete S.data.compartidas_error;
     if(ce){S.data.Deudas=prev.Deudas;S.data.PagosDeuda=prev.PagosDeuda;S.deuErr=String(ce).slice(0,160)}else S.deuErr='';
     queue.forEach(aplicarOp);/* lo que no se pudo mandar (sin conexión, servidor ocupado) sigue visible */
-    pendResync=false;S.live=true;lastLoad=Date.now();persist();S.syncing=false;setSync();return true}
+    pendResync=false;S.live=true;lastLoad=Date.now();persist();S.syncing=false;setSync();if(S.sec==='ingresos')tabCargar(true);return true}
   catch(e){S.live=false;S.syncing=false;setSync();toast('Sin conexión: muestro los últimos datos');return false}}
 /* aplica a la vista una operación de la cola, igual que lo hacen up, del y setCfg */
 function aplicarOp(op){if(op.op==='batch'){(op.ops||[]).forEach(aplicarOp);return}
@@ -658,6 +686,26 @@ function periodOf(p){p=p||S.per;if(!perOk(p))p={k:'T'};const hoy=todayISO();
   L.splice(0,L.length,...L.filter(Boolean).sort());const mx=L[L.length-1];
   return{from:L[0]||hoy,to:mx&&mx>hoy?mx:hoy,label:'TOTAL',title:'TOTAL',total:true}}
 const PD=()=>periodOf();
+/* ===== Tablero (en Ingresos): usa el período de Ingresos; el gasto de Meta se pide al servidor solo al estar en Ingresos (copia solo en memoria) ===== */
+const TAB_MAXD=366,TAB_DEFD=40;
+S.tab={tienda:''};
+const TAB={rows:null,ok:false,desde:'',t:0,p:null};
+const fechaCorta=d=>Number(d.slice(8))+' '+MES3[+d.slice(5,7)-1].toLowerCase()+(d.slice(0,4)!==todayISO().slice(0,4)?' '+d.slice(0,4):'');
+/* ventas: todo el período elegido (TOTAL = sin límite). Gasto: desde el inicio del período, con tope de 366 días atrás (TOTAL y períodos más largos: desde hace 366 días, y se avisa) */
+function tabRange(){const P=periodOf(),hoy=todayISO(),min=addDays(hoy,-TAB_MAXD);
+  const from=P.total?'0000-01-01':P.from,to=P.total?'9999-12-31':P.to,gd=P.total||P.from<min?min:P.from;
+  return{from,to,gd,corta:!!(P.total||P.from<min),title:P.title,P}}
+/* pide el gasto de Meta (solo lectura): desde = inicio del período (o 40 días atrás si empieza después). Una sola pedida a la vez y un respiro de 60 s; si falla queda sin datos (gasto 0) y no rompe nada */
+function tabCargar(force){if(!CFG.url)return Promise.resolve();
+  if(TAB.p)return TAB.p;
+  const hoy=todayISO(),R=tabRange(),def=addDays(hoy,-TAB_DEFD);
+  if(!force&&TAB.desde&&TAB.desde<=R.gd&&Date.now()-TAB.t<60000)return Promise.resolve();
+  const desde=R.gd<def?R.gd:null,pedido=desde||def;
+  TAB.p=apiPost(desde?{op:'gasto',desde}:{op:'gasto'}).then(r=>{TAB.p=null;TAB.desde=pedido;TAB.t=Date.now();
+    if(r&&r.ok&&esYHWH(r)&&Array.isArray(r.gasto)){TAB.rows=r.gasto.filter(x=>x&&RE_F.test(String(x.d))&&Number.isFinite(+x.g)&&+x.g>=0).map(x=>({d:String(x.d),c:/^CP\d{1,2}$/.test(String(x.c))?String(x.c):'otra',k:String(x.k||'').slice(0,120),g:+x.g}));TAB.ok=true}
+    else{TAB.rows=null;TAB.ok=false}
+    if(S.sec==='ingresos')render()}).catch(()=>{TAB.p=null;TAB.desde=pedido;TAB.t=Date.now();TAB.rows=null;TAB.ok=false;if(S.sec==='ingresos')render()});
+  return TAB.p}
 const monthOfP=P=>P.mes||(P.total?curMes():P.to.slice(0,7));
 const inP=(f,P)=>!!f&&f>=P.from&&f<=P.to;
 const ingresosP=P=>ingAll().filter(r=>inP(r.fecha,P)).sort((a,b)=>a.fecha<b.fecha?1:a.fecha>b.fecha?-1:0);
@@ -1042,7 +1090,9 @@ const TST_C={pos:'#2ee6a6',neg:'#ff6b6b',desc:'#ffa24c'};
 const PAISES=[['AR','Argentina','es'],['ES','España','es'],['MX','México','es'],['CO','Colombia','es'],['CL','Chile','es'],['PE','Perú','es'],['UY','Uruguay','es'],['EC','Ecuador','es'],['US','Estados Unidos','en'],['IT','Italia','it'],['PL','Polonia','pl'],['DE','Alemania','de'],['AT','Austria','de'],['CH','Suiza','de'],['FR','Francia','fr'],['PT','Portugal','pt'],['BR','Brasil','pt'],['GB','Reino Unido','en'],['NL','Países Bajos','nl'],['BE','Bélgica','nl'],['RO','Rumania','ro'],['CZ','República Checa','cs'],['HU','Hungría','hu'],['GR','Grecia','el'],['SE','Suecia','sv']];
 const IDIOMAS={es:'Español',it:'Italiano',pl:'Polaco',de:'Alemán',fr:'Francés',pt:'Portugués',en:'Inglés',nl:'Neerlandés',ro:'Rumano',cs:'Checo',hu:'Húngaro',el:'Griego',sv:'Sueco'};
 const paisOk=c=>/^[A-Z]{2}$/.test(String(c||''));
-const paisN=c=>{const x=PAISES.find(y=>y[0]===c);return x?x[1]:c};
+/* nombre en español de países que no están en PAISES (esa lista es la de Testeos) */
+let REGN=null;try{REGN=new Intl.DisplayNames(['es'],{type:'region'})}catch(e){}
+const paisN=c=>{const x=PAISES.find(y=>y[0]===c);if(x)return x[1];if(REGN&&/^[A-Z]{2}$/.test(String(c))){try{const n=REGN.of(c);if(n&&n!==c)return n}catch(e){}}return c};
 const paisL=c=>{const x=PAISES.find(y=>y[0]===c);return x?x[2]:''};
 const tstFlagTxt=c=>paisOk(c)?String.fromCodePoint(0x1F1E6+c.charCodeAt(0)-65,0x1F1E6+c.charCodeAt(1)-65):'';
 const tstFlag=c=>paisOk(c)?`<span class="flag" aria-hidden="true">${esc(tstFlagTxt(c))}</span>`:'';
@@ -1171,14 +1221,119 @@ function rowMov(p){const tp=p.tipo==='suma'?' <span class="chip">suma</span>':p.
   return `<div class="tr mv" data-rt="edPag" data-p="${esc(p.id)}" style="--c:48px minmax(0,1fr) 118px 62px"><span class="mut">${fmtFecha(movFecha(p))}</span><span class="d2"><span class="d">${esc(deuNom(p.deuda))}${tp}</span>${p.nota?`<span class="d mut">${esc(p.nota)}</span>`:''}</span><span class="r"><b>${AM(movTxt(p))}</b></span>${editDel('edPag','delPag',p.id)}</div>`}
 W.deuMov=(full)=>{const P=PD(),L=pagosP(P),pg=pagadoP(P);
   return `<div class="card">${hdr('Pagos y movimientos',addBtn('payDeu','','Registrar','wh'),'deuMov')}${L.length?`<div class="tb">${lim(L,full,8).map(rowMov).join('')}<div class="tr tot" style="--c:1fr auto"><span>PAGADO</span><span class="r">${AA(pg,'usd')}</span></div></div>${moreRow(L.length,8,'deuMov',full)}`:empty('Sin pagos en este período')}</div>`};
+/* ---- tablero: profit = facturación − gasto Meta − comisiones (todo en dólares; ventas de todas las cuentas, sin doble conteo) ---- */
+const nrmA=s=>nrmQ(s).replace(/[^a-z0-9]/g,'');
+const esVenta=r=>/^\s*venta\s/i.test(String(r.descripcion||''))&&!!ofertaDe(r);
+const tabTiendas=()=>{const m={};D('Ingresos').filter(esVenta).forEach(r=>{const k=tstKey(ofertaDe(r));if(!m[k])m[k]=ofertaDe(r)});return Object.values(m).sort((a,b)=>a.localeCompare(b,'es'))};
+const tabTienda=()=>{const t=S.tab.tienda;return t&&tabTiendas().some(x=>tstKey(x)===tstKey(t))?t:''};
+const tabFilas=()=>{const R=tabRange(),sk=tstKey(tabTienda());return D('Ingresos').filter(r=>inP(r.fecha,R)&&esVenta(r)&&(!sk||tstKey(ofertaDe(r))===sk))};
+function tabCalc(){const R=tabRange(),sel=tabTienda(),sk=tstKey(sel);let F=0,N=0,vt=0,up=0;
+  tabFilas().forEach(r=>{
+    const mo=r.moneda||'USD',mes=mesDe(r),ta=tasaDe(r);F+=conv(brutoDe(r),mo,mes,ta).usd;N+=conv(netoIng(r),mo,mes,ta).usd;
+    const o=String(r.oferta||'').trim().toLowerCase();if(o==='upsell'||o==='downsell'||/^order\s*bump$/.test(o))up++;else vt++});
+  const tn=nrmA(sel),porC={};let g=0;
+  (TAB.rows||[]).forEach(x=>{if(x.d<R.gd||x.d>R.to)return;if(sel&&(!tn||!nrmA(x.k).includes(tn)))return;g+=x.g;porC[x.c]=(porC[x.c]||0)+x.g});
+  const com=Math.max(0,F-N),pr=F-g-com;
+  return{R,F,N,vt,up,g,porC,com,pr,roas:g>0?F/g:null,margen:F>0?pr/F:null,ticket:vt>0?F/vt:null,cpa:vt>0?g/vt:null}}
+const tabAviso=()=>TAB.ok||TAB.p?'':'<small style="margin-top:4px">sin datos de Meta</small>';
+W.tHero=()=>{const c=tabCalc(),P=c.R.P;
+  return `<div class="card hl"><div class="ch"><span class="t">${heroTitle('PROFIT NETO',P)}</span><span class="ca"><button class="fbtn" data-a="menuTienda" aria-haspopup="dialog"><small>Tienda</small><span>${esc(tabTienda()||'Todas')}${I('down')}</span></button>${eyeBtn('all')}</span></div><div class="big">${AM(usd(c.pr))}</div><div class="sub">Todas las cuentas · USD${c.R.corta?' · gasto desde '+esc(fechaCorta(c.R.gd)):''}</div><div class="sub" style="margin-top:2px">Margen ${c.margen==null?'—':nf0.format(Math.round(c.margen*100)||0)+'%'} · ROAS ${c.roas==null?'—':nf2.format(c.roas)}</div>
+  <div class="hl2"><div><small>Facturación</small><b>${AM(usd(c.F))}</b></div><div><small>Gasto Meta</small><b>${AM(usd(c.g))}</b>${tabAviso()}</div></div></div>`};
+W.tRoas=()=>{const c=tabCalc();return `<div class="card"><div class="ch"><span class="t">ROAS</span></div><div class="mid">${c.roas==null?'—':nf2.format(c.roas)}</div><div style="margin-top:8px">${c.roas==null?'<span class="sub">—</span>':c.roas>=1?'<span class="chip ok">rentable</span>':'<span class="chip r">a pérdida</span>'}</div></div>`};
+W.tTick=()=>{const c=tabCalc();return `<div class="card"><div class="ch"><span class="t">TICKET</span></div><div class="mid">${c.ticket==null?'—':AM(usd(c.ticket))}</div><div class="sub">por venta</div></div>`};
+W.tVtas=()=>{const c=tabCalc();return `<div class="card"><div class="ch"><span class="t">VENTAS</span></div><div class="mid">${c.vt}</div><div class="sub">+${c.up} upsell${c.up===1?'':'s'}</div></div>`};
+W.tCpa=()=>{const c=tabCalc();return `<div class="card"><div class="ch"><span class="t">CPA</span></div><div class="mid">${c.cpa==null?'—':AM(usd(c.cpa))}</div><div class="sub">gasto / ventas</div></div>`};
+W.tCasc=()=>{const c=tabCalc(),M=Math.max(c.F,c.g+c.com,0),w=v=>M>0&&v>0?Math.min(100,Math.max(.8,v/M*100)):0,pc=n=>(Math.round(n*10)/10),
+  det=Object.keys(c.porC).sort().map(k=>(k==='otra'?'Otras':esc(k))+' '+AM(nf0.format(Math.round(c.porC[k])))).join(' · '),
+  row=(cls,lab,val,l,wd)=>`<div class="wf wf-${cls}"><div class="wl"><span>${lab}</span><b class="wa">${AM(usd(val))}</b></div><div class="wb"><i style="left:${pc(l)}%;width:${pc(wd)}%"></i></div></div>`,
+  off=Math.min(c.F,c.g+c.com);
+  return `<div class="card"><div class="ch"><span class="t">De dónde sale el profit</span></div>${row('f','Facturación',c.F,0,w(c.F))}${row('g','− Gasto Meta'+(det?' <small>'+det+'</small>':''),c.g,0,w(c.g))}${row('c','− Comisiones',c.com,w(c.g),w(c.com))}${row(c.pr>=0?'p':'g','= Profit',c.pr,w(off),w(Math.abs(c.pr)))}</div>`};
+/* ---- ventas por país: globo (SVG propio, proyección ortográfica) y barras. País = mercado de la venta (código de 2 letras o nombre de la lista PAISES) ---- */
+/* centroides aproximados (lat,lon) de todos los países ISO-3166 */
+const CENT=Object.fromEntries('AD 42.5,1.6;AE 23.4,53.8;AF 33.9,67.7;AG 17.1,-61.8;AI 18.2,-63.1;AL 41.2,20.2;AM 40.1,45.0;AO -11.2,17.9;AQ -75.3,-0.1;AR -34.0,-64.0;AS -14.3,-170.1;AT 47.6,14.1;AU -25.3,133.8;AW 12.5,-70.0;AX 60.2,20.0;AZ 40.1,47.6;BA 43.9,17.7;BB 13.2,-59.5;BD 23.7,90.4;BE 50.6,4.7;BF 12.2,-1.6;BG 42.7,25.5;BH 26.0,50.6;BI -3.4,29.9;BJ 9.3,2.3;BL 17.9,-62.8;BM 32.3,-64.8;BN 4.5,114.7;BO -16.3,-63.6;BQ 12.2,-68.3;BR -10.8,-52.9;BS 25.0,-77.4;BT 27.5,90.4;BV -54.4,3.4;BW -22.3,24.7;BY 53.7,27.9;BZ 17.2,-88.5;CA 56.1,-106.3;CC -12.2,96.8;CD -4.0,21.8;CF 6.6,20.9;CG -0.2,15.8;CH 46.8,8.2;CI 7.5,-5.5;CK -21.2,-159.8;CL -35.7,-71.5;CM 7.4,12.4;CN 35.9,104.2;CO 4.6,-74.1;CR 9.7,-83.8;CU 21.5,-77.8;CV 16.0,-24.0;CW 12.2,-69.0;CX -10.5,105.7;CY 35.1,33.4;CZ 49.8,15.5;DE 51.2,10.4;DJ 11.8,42.6;DK 56.3,9.5;DM 15.4,-61.4;DO 18.7,-70.2;DZ 28.0,1.7;EC -1.8,-78.2;EE 58.6,25.0;EG 26.8,30.8;EH 24.2,-12.9;ER 15.2,39.8;ES 40.0,-4.0;ET 9.1,40.5;FI 61.9,25.7;FJ -17.7,178.1;FK -51.8,-59.5;FM 7.4,150.6;FO 62.0,-6.8;FR 46.6,2.3;GA -0.8,11.6;GB 54.0,-2.5;GD 12.1,-61.7;GE 42.3,43.4;GF 3.9,-53.1;GG 49.5,-2.6;GH 7.9,-1.0;GI 36.1,-5.4;GL 71.7,-42.6;GM 13.4,-15.3;GN 9.9,-9.7;GP 16.3,-61.6;GQ 1.7,10.3;GR 39.1,22.0;GS -54.4,-36.6;GT 15.8,-90.2;GU 13.4,144.8;GW 11.8,-15.2;GY 4.9,-58.9;HK 22.4,114.1;HM -53.1,73.5;HN 15.2,-86.2;HR 45.1,15.2;HT 19.0,-72.3;HU 47.2,19.5;ID -0.8,113.9;IE 53.4,-8.2;IL 31.0,34.9;IM 54.2,-4.5;IN 20.6,79.0;IO -6.3,71.9;IQ 33.2,43.7;IR 32.4,53.7;IS 65.0,-18.0;IT 42.8,12.6;JE 49.2,-2.1;JM 18.1,-77.3;JO 30.6,36.2;JP 36.2,138.3;KE 0.0,37.9;KG 41.2,74.8;KH 12.6,105.0;KI 1.9,-157.4;KM -11.9,43.9;KN 17.4,-62.8;KP 40.3,127.5;KR 35.9,127.8;KW 29.3,47.5;KY 19.3,-81.3;KZ 48.0,66.9;LA 19.9,102.5;LB 33.9,35.9;LC 13.9,-61.0;LI 47.2,9.6;LK 7.9,80.8;LR 6.4,-9.4;LS -29.6,28.2;LT 55.2,23.9;LU 49.8,6.1;LV 56.9,24.6;LY 26.3,17.2;MA 31.8,-7.1;MC 43.7,7.4;MD 47.4,28.4;ME 42.7,19.4;MF 18.1,-63.1;MG -18.8,46.9;MH 7.1,171.2;MK 41.6,21.7;ML 17.6,-4.0;MM 21.9,96.0;MN 46.9,103.8;MO 22.2,113.5;MP 15.1,145.7;MQ 14.6,-61.0;MR 21.0,-10.9;MS 16.7,-62.2;MT 35.9,14.4;MU -20.3,57.6;MV 3.2,73.2;MW -13.3,34.3;MX 23.6,-102.5;MY 4.2,102.0;MZ -18.7,35.5;NA -23.0,18.5;NC -20.9,165.6;NE 17.6,8.1;NF -29.0,167.9;NG 9.1,8.7;NI 12.9,-85.2;NL 52.2,5.6;NO 60.5,8.5;NP 28.4,84.1;NR -0.5,166.9;NU -19.1,-169.9;NZ -40.9,174.9;OM 21.5,55.9;PA 8.5,-80.8;PE -9.2,-75.0;PF -17.7,-149.4;PG -6.3,144.0;PH 12.9,121.8;PK 30.4,69.3;PL 52.0,19.4;PM 46.9,-56.3;PN -24.7,-127.4;PR 18.2,-66.6;PS 31.9,35.2;PT 39.6,-8.0;PW 7.5,134.6;PY -23.4,-58.4;QA 25.4,51.2;RE -21.1,55.5;RO 45.9,25.0;RS 44.0,21.0;RU 61.5,105.3;RW -1.9,29.9;SA 23.9,45.1;SB -9.6,160.2;SC -4.7,55.5;SD 12.9,30.2;SE 62.0,15.0;SG 1.4,103.8;SH -24.1,-10.0;SI 46.2,15.0;SJ 77.6,23.7;SK 48.7,19.7;SL 8.5,-11.8;SM 43.9,12.5;SN 14.5,-14.5;SO 5.2,46.2;SR 3.9,-56.0;SS 6.9,31.3;ST 0.2,6.6;SV 13.8,-88.9;SX 18.0,-63.1;SY 34.8,39.0;SZ -26.5,31.5;TC 21.7,-71.8;TD 15.5,18.7;TF -49.3,69.3;TG 8.6,0.8;TH 15.9,101.0;TJ 38.9,71.3;TK -9.2,-171.8;TL -8.9,125.7;TM 39.0,59.6;TN 33.9,9.5;TO -21.2,-175.2;TR 39.0,35.2;TT 10.7,-61.2;TV -7.1,177.6;TW 23.7,121.0;TZ -6.4,34.9;UA 48.4,31.2;UG 1.4,32.3;UM 19.3,166.6;US 39.8,-98.6;UY -32.5,-55.8;UZ 41.4,64.6;VA 41.9,12.5;VC 13.3,-61.2;VE 6.4,-66.6;VG 18.4,-64.6;VI 18.3,-64.9;VN 14.1,108.3;VU -15.4,167.0;WF -13.8,-177.2;WS -13.8,-172.1;XK 42.6,20.9;YE 15.6,48.5;YT -12.8,45.2;ZA -30.6,22.9;ZM -13.1,27.8;ZW -19.0,29.2'.split(';').map(x=>{const[k,v]=x.split(' ');return[k,v.split(',').map(Number)]}));
+/* máscara de tierra: grilla de 2°x2° (180x90), un bit por celda, fila por fila de lat 90 a -90 y lon -180 a 180 (bit más alto primero), en base64. Vacía = solo la esfera */
+const LAND='AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAP4AAAAAAAAAAAAAAAAAAAAAAAAB/////wAAAAAAAAAAAAAAAAAAAAAAAP/////4AA/AAAAAAAAAAAAAAAAAAAH//v///4AAYAAAAAAPAAAAAAAAAAAD//8A///4AAAAABwAf/wAAAAAAAAAAf//4Af//wAAAAAHAH///gAAAAABgAAAAAPAP//wAAAAAED//////+AAAP///gAAHwH//AAAP+AA//////////Af/////gA8H/4AAAf/z///////////Af/////gAAD/A+AB8/////////////AP/////gAAB8AAAH5////////////8AP/////gHwA4AAAH5////////////wADwH///gH8AAAAAH4/////////+B/AADAB///wH+AAAAGCx/////////8A4AAIAA///+P/AAAACCD/////////4AwAAAAAf///v/gAAAbv//////////5AgAAAAAP/////wAAADP//////////9AAAAAAAH/////gAAAB///////////9AAAAAAAD/////AAAAB///////////9AAAAAAAD////4AAAAB/f6eP//////wAAAAAAAD////gAAAAPxnwPP//////DAAAAAAAD////AAAAAfgTv/n/////+CAAAAAAAD///+AAAAAfADf/n////+GCAAAAAAAB///8AAAAAGGBP/v/////mMAAAAAAAA///8AAAAAH+AA///////E8AAAAAAAAf//wAAAAAP/AA///////BAAAAAAAAAP//wAAAAAf/73///////gAAAAAAAAAL/gwAAAAA///9/f/////gAAAAAAAAAF+AQAAAAB///+/n/////AAAAAAAAAAA+AAAAAAD///+f0H///+gAAAAAAAAAAeAAAAAAD////f+B///8gAAAAAAAAAAeEMAAAAH////P+A/j/AAAAAAAAAAAAPEBwAAAD////v+A/B+AAAAAAAAAAAAD8AAAAAD////n4AeB+AgAAAAAAAAAAAPAAAAAH////3gAcAfAgAAAAAAAAAAADAAAAAD////6AAcAXAAAAAAAAAAAAABDwAAAD////9wAMATAAAAAAAAAAAAAA//AAAB/////gAIASAIAAAAAAAAAAAAH/gAAA/////gACAQAYAAAAAAAAAAAAH/8AAAKH///AAAAIGAAAAAAAAAAAAAH/+AAAAB//+AAAAEOAAAAAAAAAAAAAP/+AAAAB//8AAAAQewAAAAAAAAAAAAP//AAAAB//4AAAAMcBwAAAAAAAAAAAP//4AAAB//wAAAAGdg+AAAAAAAAAAAf///AAAA//wAAAACAAPgAAAAAAAAAAP///AAAA//wAAAABwAHwAAAAAAAAAAH///AAAAf/wAAAAAAADQAAAAAAAAAAH///AAAAf/wAAAAAAAAAAAAAAAAAAAD//+AAAA//wgAAAAABxAAAAAAAAAAAD//+AAAA//xgAAAAAHxgAAAAAAAAAAA//8AAAA//jgAAAAAP7gAAAAAAAAAAAf/8AAAA//DAAAAAAf/gAAAAAAAAAAAf/8AAAAf+DAAAAAD//4AAAAAAAAAAAf/4AAAAf/DAAAAAH//8AAAAAAAAAAAf/gAAAAf+DAAAAAH//8AAAAAAAAAAA//AAAAAP8AAAAAAH//+AAAAAAAAAAA/+AAAAAP8AAAAAAH//+AAAAAAAAAAA/8AAAAAH4AAAAAAH//8AAAAAAAAAAA/8AAAAAHwAAAAAAHwf8AAAAAAAAAAA/gAAAAAAAAAAAAAAAH4AAAAAAAAAAB/gAAAAAAAAAAAAAAAD4AEAAAAAAAAB+AAAAAAAAAAAAAAAAAAAGAAAAAAAAB+AAAAAAAAAAAAAAAAAwAMAAAAAAAAB4AAAAAAAAAAAAAAAAAQAYAAAAAAAAB4AAAAAAAAAAAAAAAAAAAgAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAADwAAAAAAAAAAAAAAAAAAAAAAAAAAAABgAAAAAAAAAAAAAAAAAAAAAAAAAAAABwAAAAAAAAAAAAAAAAAAAAAAAAAAAAA4AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADAAAAAAAAAAAAAAAAAAAAAAAAAAAAAHAAAAAAAAAAAP/////AAAAAAAAAAAAeAAAAAAAB//////////AAAAAAAAAAB+AAAAH/////////////+AAAAAAAD///AAAH///////////////gAAAD//////AAA////////////////AAA////////+AH///////////////+A////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////'; /* continentes dibujados a mano (contornos simplificados, scratchpad land.py), 18-20 dic 2026 */
+let LANDP=null;
+function landPts(){if(LANDP)return LANDP;LANDP=[];if(!LAND)return LANDP;let b;try{b=atob(LAND)}catch(e){return LANDP}if(b.length<2025)return LANDP;
+  for(let i=0;i<16200;i++)if(b.charCodeAt(i>>3)&(128>>(i&7)))LANDP.push([90-2*((i/180)|0)-1,-180+2*(i%180)+1]);return LANDP}
+const paisDe=r=>{const m=String(r.mercado||'').trim(),u=m.toUpperCase();if(/^[A-Z]{2}$/.test(u))return u;const x=PAISES.find(y=>nrmQ(y[1])===nrmQ(m));return m&&x?x[0]:''};
+const GCX=150,GCY=150,GLR=136,RAD=Math.PI/180;
+function glProj(lat,lon,p0,l0){const f=lat*RAD,l=(lon-l0)*RAD,f0=p0*RAD,cosc=Math.sin(f0)*Math.sin(f)+Math.cos(f0)*Math.cos(f)*Math.cos(l);
+  return{v:cosc>.02,c:cosc,x:GCX+GLR*Math.cos(f)*Math.sin(l),y:GCY-GLR*(Math.cos(f0)*Math.sin(f)-Math.sin(f0)*Math.cos(f)*Math.cos(l))}}
+/* centro del globo: el promedio de los países con ventas, ponderado por cantidad (sin ventas: Europa) */
+function glCentro(lst){let x=0,y=0,z=0;lst.forEach(p=>{const c=CENT[p.k];if(!c)return;const f=c[0]*RAD,l=c[1]*RAD;x+=p.n*Math.cos(f)*Math.cos(l);y+=p.n*Math.cos(f)*Math.sin(l);z+=p.n*Math.sin(f)});
+  const n=Math.sqrt(x*x+y*y+z*z);return n<1e-6?[45,15]:[Math.asin(z/n)/RAD,Math.atan2(y,x)/RAD]}
+/* globo en un <canvas> (se dibuja en un cuadro de 300x300 y se escala): gira solo de oeste a este (una vuelta cada 40 s, inclinación fija de 20°), arranca centrado en el centro ponderado de las ventas.
+   Se pausa fuera de vista, con la pestaña oculta, en modo edición y con movimiento reducido (ahí queda quieto y centrado). El canvas no se reemplaza si los datos no cambiaron */
+const GL={els:{},sz:{},cv:null,lst:[],lat:45,lon:15,vis:true,raf:0,last:null,t0:performance.now(),lt:0,off:{},io:null},GL_VUELTA=40000,GL_TILT=20;
+const glRun=()=>!!GL.cv&&GL.cv.isConnected&&GL.vis&&!document.hidden&&!S.edit&&!reduced();
+const glView=now=>reduced()?[GL.lat,GL.lon]:[GL_TILT,GL.lon-((now-GL.t0)/GL_VUELTA)*360];
+const GL_COL={lav:'#8c8cff',blue2:'#3b3af0',bd2:'#34348f'};
+function glDraw(now){const cv=GL.cv;if(!cv||!cv.isConnected)return;const w=cv.clientWidth;if(!w)return;
+  const dpr=Math.min(window.devicePixelRatio||1,2),px=Math.round(w*dpr);if(cv.width!==px){cv.width=px;cv.height=px}
+  const ctx=cv.getContext('2d');if(!ctx)return;const[p0,l0]=glView(now);
+  ctx.setTransform(px/300,0,0,px/300,0,0);ctx.clearRect(0,0,300,300);
+  let g=ctx.createRadialGradient(GCX,GCY,GLR*.8,GCX,GCY,GLR+14);g.addColorStop(0,'rgba(31,30,186,.55)');g.addColorStop(1,'rgba(31,30,186,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(GCX,GCY,GLR+14,0,7);ctx.fill();
+  g=ctx.createRadialGradient(GCX-GLR*.24,GCY-GLR*.3,0,GCX,GCY,GLR*1.1);g.addColorStop(0,'#21408c');g.addColorStop(.6,'#152c66');g.addColorStop(1,'#0a1638');ctx.fillStyle=g;ctx.beginPath();ctx.arc(GCX,GCY,GLR,0,7);ctx.fill();
+  ctx.strokeStyle=GL_COL.bd2;ctx.lineWidth=1;ctx.stroke();
+  /* meridianos y paralelos punteados */
+  ctx.save();ctx.strokeStyle=GL_COL.lav;ctx.globalAlpha=LAND?0:.25;ctx.lineWidth=.7;ctx.setLineDash([1.5,3]);ctx.beginPath();let grat=0;
+  const linea=pts=>{let on=false;pts.forEach(([la,lo])=>{const q=glProj(la,lo,p0,l0);if(q.v){on?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y);on=true}else on=false});grat++};
+  for(let lo=-180;lo<180;lo+=30){const t=[];for(let la=-90;la<=90;la+=5)t.push([la,lo]);linea(t)}
+  for(let la=-60;la<=60;la+=30){const t=[];for(let lo=-180;lo<=180;lo+=5)t.push([la,lo]);linea(t)}
+  ctx.stroke();ctx.restore();
+  /* tierra: un punto por celda visible (la máscara LAND) */
+  const land=landPts();if(land.length){ctx.save();ctx.strokeStyle='#a9bde8';ctx.globalAlpha=.8;ctx.lineWidth=Math.max(1.6,GLR*.012);ctx.lineCap='square';ctx.beginPath();
+    for(const[la,lo]of land){const q=glProj(la,lo,p0,l0);if(q.v){ctx.moveTo(q.x,q.y);ctx.lineTo(q.x+.01,q.y)}}ctx.stroke();ctx.restore()}
+  /* países con ventas: punto y cartel (hasta 6, sin pisarse); los del lado de atrás no se dibujan */
+  const vis=GL.lst.filter(p=>CENT[p.k]).map(p=>({...p,...glProj(CENT[p.k][0],CENT[p.k][1],p0,l0)})).filter(p=>p.v),dots=[],labs=[],placed=[];
+  const pul=reduced()?.5:.5+.5*Math.sin(now/3000*2*Math.PI);/* halo que late despacio (cada 3 s); quieto con movimiento reducido */
+  vis.forEach(p=>{const a=Math.min(1,(p.c-.02)/.18);dots.push({k:p.k,x:p.x,y:p.y,a,col:p.col});ctx.fillStyle=p.col;
+    ctx.globalAlpha=a*(.14+.16*pul);ctx.beginPath();ctx.arc(p.x,p.y,8+4*pul,0,7);ctx.fill();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,7);ctx.fill();
+    ctx.fillStyle='#fff';ctx.globalAlpha=a*.8;ctx.beginPath();ctx.arc(p.x-.9,p.y-.9,1.2,0,7);ctx.fill()});
+  /* carteles: elementos HTML (con bandera) puestos encima; solo se mueven con transform */
+  const sc=w/300;GL.els=GL.els||{};GL.sz=GL.sz||{};
+  const sel={};
+  vis.forEach(p=>{const el=GL.els[p.k];if(!el)return;if(!el)return;if(!GL.sz[p.k]||GL.sz[p.k][2]!==w){GL.sz[p.k]=[el.offsetWidth,el.offsetHeight,w]}
+    const lw=GL.sz[p.k][0],lh=GL.sz[p.k][1],a=Math.min(1,(p.c-.02)/.18),px0=p.x*sc,py0=p.y*sc,ofs=[[8,-lh-3],[8,4],[-8-lw,-lh-3],[-8-lw,4],[-lw/2,-lh-10],[-lw/2,12],[10,-lh/2],[-10-lw,-lh/2]],pref=GL.off[p.k]||0;
+    for(let o=0;o<8;o++){const oi=(pref+o)%8,x=Math.round(px0+ofs[oi][0]),y=Math.round(py0+ofs[oi][1]);
+      if(x<2||y<2||x+lw>w-2||y+lh>w-2||placed.some(q=>x<q.x+q.w+2&&q.x<x+lw+2&&y<q.y+q.h+2&&q.y<y+lh+2))continue;
+      GL.off[p.k]=oi;placed.push({x,y,w:lw,h:lh});labs.push({k:p.k,t:el.textContent.trim(),x,y,w:lw,h:lh});sel[p.k]=1;
+      el.style.transform='translate('+x+'px,'+y+'px)';el.style.opacity=a;el.style.visibility='visible';break}});
+  Object.keys(GL.els).forEach(k=>{if(!sel[k])GL.els[k].style.visibility='hidden'});
+  ctx.globalAlpha=1;GL.last={lat:p0,lon:l0,dots,labs,grat,land:land.length,t:now}}
+function glLoop(ts){GL.raf=0;if(!glRun())return;if(ts-GL.lt>=33){GL.lt=ts;glDraw(ts)}GL.raf=requestAnimationFrame(glLoop)}
+function glKick(){glDraw(performance.now());if(glRun()){if(!GL.raf)GL.raf=requestAnimationFrame(glLoop)}else if(GL.raf){cancelAnimationFrame(GL.raf);GL.raf=0}}
+function glMount(){const cv=$('#view canvas.glc');
+  if(!cv){GL.cv=null;if(GL.raf){cancelAnimationFrame(GL.raf);GL.raf=0}if(GL.io){GL.io.disconnect();GL.io=null}return}
+  if(cv!==GL.cv){GL.cv=cv;let d=[];try{d=JSON.parse(cv.dataset.gl||'[]')}catch(e){}
+    GL.lst=(Array.isArray(d)?d:[]).filter(x=>x&&/^[A-Z]{2}$/.test(String(x.k))&&Number.isFinite(+x.n)&&+x.n>0).map(x=>({k:String(x.k),n:+x.n,nom:paisN(String(x.k)),col:hexOk(x.c)}));
+    [GL.lat,GL.lon]=glCentro(GL.lst);GL.vis=true;GL.els={};GL.sz={};GL.off={};cv.parentNode.querySelectorAll('.gll').forEach(e=>{GL.els[e.dataset.lab]=e});
+    if(GL.io){GL.io.disconnect();GL.io=null}
+    if('IntersectionObserver' in window){GL.io=new IntersectionObserver(es=>{GL.vis=es[es.length-1].isIntersecting;glKick()});GL.io.observe(cv)}}
+  glKick()}
+document.addEventListener('visibilitychange',()=>glKick());
+addEventListener('resize',()=>{GL.sz={};if(GL.cv)glKick()});
+try{matchMedia('(prefers-reduced-motion:reduce)').addEventListener('change',()=>glKick())}catch(e){}
+const PAL8=['#8c8cff','#2dd4bf','#facc15','#f472b6','#38bdf8','#c77dff','#fb923c','#4ade80'];
+const pctTxt=p=>p<1?(Math.round(p*10)/10).toLocaleString('es-AR',{minimumFractionDigits:1,maximumFractionDigits:1})+' %':Math.round(p)+' %';
+W.tPais=()=>{const c={};let sin=0;
+  tabFilas().forEach(r=>{const o=String(r.oferta||'').trim().toLowerCase();if(o==='upsell'||o==='downsell'||/^order\s*bump$/.test(o))return;const p=paisDe(r);if(p)c[p]=(c[p]||0)+1;else sin++});
+  const ord=(a,b)=>b.n-a.n||a.nom.localeCompare(b.nom,'es'),lst=Object.keys(c).map(k=>({k,n:c[k],nom:paisN(k)})).sort(ord),tot=lst.reduce((a,x)=>a+x.n,0)+sin;
+  lst.forEach((x,i)=>{x.c=PAL8[i%8];x.p=tot?x.n/tot*100:0});
+  const top=lst.slice(0,4),rows=[...lst.slice(4),...(sin?[{k:'',nom:'Sin país',n:sin,c:'#6b6b9a',p:sin/tot*100}]:[])],
+    nm=x=>`${x.k?tstFlag(x.k):''}<span class="pnm">${esc(x.nom)}</span>`;
+  return `<div class="card">${hdr('Ventas por país')}<small>${tot} ${tot===1?'venta':'ventas'} en ${lst.length} ${lst.length===1?'país':'países'}</small><div class="glw"><canvas class="glc" role="img" aria-label="Globo con las ventas por país" data-gl="${esc(JSON.stringify(lst.map(x=>({k:x.k,n:x.n,c:x.c}))))}"></canvas><div class="gllay">${lst.slice(0,3).filter(x=>CENT[x.k]).map(x=>`<div class="gll" data-lab="${esc(x.k)}">${tstFlag(x.k)}<span>${esc(x.nom)} ${x.n}</span></div>`).join('')}</div></div>
+  ${top.length?`<div class="pcg">${top.map(x=>`<div class="pc" data-top="${esc(x.k)}"><div class="pc1"><i class="pd" style="background:${x.c}"></i>${nm(x)}</div><div class="pc2"><b>${x.n}</b><span>${pctTxt(x.p)}</span></div><div class="pbar"><i style="width:${Math.min(100,Math.round(x.p*10)/10)}%;background:${x.c}"></i></div></div>`).join('')}</div>`:empty('Sin ventas en este período')}
+  ${rows.length?`<div class="pl">${rows.map((x,i)=>`<div class="pr${i>=4?' px':''}" data-row="${esc(x.k||'-')}"><i class="pd" style="background:${x.c}"></i>${nm(x)}<b>${x.n}</b><span class="pp">${pctTxt(x.p)}</span></div>`).join('')}${rows.length>4?'<button class="more" data-a="paisMas" style="margin-top:6px">Ver más</button>':''}</div>`:''}</div>`};
 /* ===== registro de widgets por sección ===== */
 const TITLES={hero:'Balance',cot:'Cotización USD',cIng:'Ingresos (total)',cEgr:'Egresos (total)',pend:'Qué me queda pagar',dist:'Distribución de egresos',evo:'Evolución mensual',acum:'Evolución diaria',lIng:'Lista de ingresos',lEgr:'Lista de egresos',rec:'Recurrentes',saR:'Saldos',deR:'Préstamos y deudas',
  heroI:'Lo que ganaste',porOferta:'Ingresos por oferta',porMercado:'Ingresos por mercado',pasa:'Ventas por pasarela y moneda',tien:'Rendimiento de tiendas',mov:'Movimientos',diaI:'Ingresos por día',heroE:'Egresos',listaE:'Egresos del período',tst:'Testeos (aparte del total)',
- heroA:'Total saldos',saL:'Cuentas y saldos',saH:'Historial de saldos',heroD:'Actual préstamos/deudas',dch:'Actual vs total',dD:'Deudas',dP:'Préstamos',dA:'Actual',dT:'Total',heroP:'Pagado en el período',deuEvo:'Deuda mes a mes',deuMov:'Pagos y movimientos'};
+ heroA:'Total saldos',saL:'Cuentas y saldos',saH:'Historial de saldos',heroD:'Actual préstamos/deudas',dch:'Actual vs total',dD:'Deudas',dP:'Préstamos',dA:'Actual',dT:'Total',heroP:'Pagado en el período',deuEvo:'Deuda mes a mes',deuMov:'Pagos y movimientos',tHero:'Profit neto',tRoas:'ROAS',tTick:'Ticket promedio',tVtas:'Ventas',tCpa:'CPA',tCasc:'De dónde sale el profit',tPais:'Ventas por país'};
 function sectionWidgets(sec){
   const mk=a=>a.map(x=>({id:x[0],d:x[1],m:x[2],r:W[x[0]]}));
   if(sec==='resumen')return mk([['hero','L','F'],['cot','S','F'],['cIng','M','S'],['cEgr','M','S'],['pend','M','F'],['dist','M','F'],['evo','M','F'],['acum','M','F'],['lIng','M','F'],['lEgr','M','F'],['rec','M','F'],['saR','M','F'],['deR','M','F']]);
-  if(sec==='ingresos')return mk([['heroI','L','F'],['cot','S','F'],['porOferta','M','F'],['porMercado','M','F'],['pasa','F','F'],['tien','F','F'],['mov','F','F'],['acum','F','F'],['evo','F','F']]);
+  if(sec==='ingresos')return mk([['tHero','L','F'],['tRoas','S','S'],['tTick','S','S'],['tVtas','S','S'],['tCpa','S','S'],['tCasc','F','F'],['tPais','F','F'],['heroI','L','F'],['cot','S','F'],['porOferta','M','F'],['porMercado','M','F'],['pasa','F','F'],['tien','F','F'],['mov','F','F'],['acum','F','F'],['evo','F','F']]);
   if(sec==='egresos')return mk([['heroE','L','F'],['cot','S','F'],['pend','M','F'],['rec','M','F'],['listaE','F','F'],['tst','M','F'],['dist','M','F'],['acum','F','F'],['evo','F','F']]);
   if(sec==='saldos')return mk([['heroA','F','F'],['saL','M','F'],['saH','M','F']]);
   if(sec==='deudas')return mk([['heroP','M','F'],['heroD','M','F'],['deuEvo','F','F'],['deuMov','F','F'],['dD','M','F'],['dP','M','F'],['dch','M','F'],['dA','M','F'],['dT','M','F']]);
@@ -1218,7 +1373,7 @@ function renderView(){const v=$('#view');
     const hl=$('#hidlist',v);if(hl){const t=document.createElement('template');t.innerHTML=hidHTML(hid);hl.replaceWith(t.content.firstChild)}}
   else{const still=v.dataset.sec===S.sec&&v.classList.contains('grid');v.dataset.sec=S.sec;v.className='grid'+(still?' still':'');v.innerHTML=out.map(o=>o.html).join('')+hidHTML(hid)}
   afterRender()}
-function afterRender(root){paintCharts(root);tween(root);flashRows()}
+function afterRender(root){paintCharts(root);tween(root);flashRows();glMount()}
 function flashRows(){if(!FLASH.size)return;const ids=new Set(FLASH);FLASH.clear();const els=$$('[data-rt][data-p]').filter(e=>ids.has(e.dataset.p));els.forEach(e=>e.classList.add('flash'));setTimeout(()=>els.forEach(e=>e.classList.remove('flash')),1300)}
 function periodBtns(){const ps=periodos();const act=ps.findIndex(p=>p.k!=='PERS'&&samePer(p,S.per));
   return ps.map((p,i)=>{const on=p.k==='PERS'?(S.per.k==='R'&&act<0):i===act;return `<button class="pb ${on?'on':''}" data-a="${p.k==='PERS'?'pers':'per'}" data-p="${i}">${esc(perLabel(p))}</button>`}).join('')}
@@ -1233,7 +1388,7 @@ function renderTop(){const t=SECS.find(s=>s[0]===S.sec)[1];const hid=document.bo
 function renderNav(){morph($('#side'),`<div class="lg">${LOGO()}<b>${BRAND}</b></div>`+SECS.map(s=>`<button class="nv ${S.sec===s[0]?'on':''}" data-a="go" data-p="${s[0]}">${I(s[0])}${s[1]}</button>`).join('')+`<div style="flex:1"></div><button class="nv" data-a="lockNow">${I('lock')}Bloquear ahora</button>`);
   const mob=[['resumen','Resumen'],['ingresos','Ingresos'],['egresos','Egresos'],['saldos','Saldos']];
   morph($('#bnav'),mob.map(s=>`<button class="${S.sec===s[0]?'on':''}" data-a="go" data-p="${s[0]}">${I(s[0])}${s[1]}</button>`).join('')+`<button class="${['deudas','ajustes'].includes(S.sec)?'on':''}" data-a="mas">${I('mas')}Más</button>`)}
-function render(){const y=window.scrollY,lk=document.body.classList.contains('modal-open');document.body.classList.toggle('editing',S.edit);document.body.classList.toggle('no-fab',S.sec==='ajustes');renderNav();renderTop();renderView();refreshMore();
+function render(){const y=window.scrollY,lk=document.body.classList.contains('modal-open');document.body.classList.toggle('editing',S.edit);document.body.classList.toggle('no-fab',S.sec==='ajustes');if(S.sec==='ingresos'&&S.live)tabCargar();renderNav();renderTop();renderView();refreshMore();
   if(!lk&&Math.abs(window.scrollY-y)>1)window.scrollTo(0,y)}
 function animView(){const el=$('#view');el.classList.remove('enter');void el.offsetWidth;el.classList.add('enter');clearTimeout(animView.t);animView.t=setTimeout(()=>el.classList.remove('enter'),900);const t=$('#top');t.classList.remove('enter');void t.offsetWidth;t.classList.add('enter')}
 function fadeView(){const el=$('#view');el.classList.remove('fade');void el.offsetWidth;el.classList.add('fade')}
@@ -1262,12 +1417,16 @@ function ask(msg,okTxt,cb,tone){const a=$('#ask');clearTimeout(ask.t);a.classLis
 /* la fila se achica y desaparece antes de borrarse */
 function leave(id,fn){const els=$$('[data-rt][data-p]').filter(e=>e.dataset.p===String(id));if(!els.length||reduced()){fn();return}els.forEach(e=>e.classList.add('leaving'));setTimeout(fn,200)}
 const delAsk=(msg,t,id)=>ask(msg,'Eliminar',()=>leave(id,()=>del(t,id)));
+/* Ventas por país: despliega o pliega el resto de la lista sin volver a dibujar el globo */
+ACT.paisMas=(p,b)=>{const c=b&&b.closest('.pl');if(!c)return;const o=c.classList.toggle('open');b.textContent=o?'Ver menos':'Ver más'};
 ACT.go=p=>{const ch=S.sec!==p;S.sec=p;S.edit=false;S.setSub=null;LS.set('sec',p);closeFab();closeModal();if(!ch){render();scrollTo(0,0);return}if(!vt(()=>{render();scrollTo(0,0);animView()}))animView()};
 ACT.cur=p=>{S.cur=p;LS.set('cur',p);render()};
 /* en el celular, cuenta y moneda son dos botones tipo menú (abren una hoja con las opciones); los filtros de siempre quedan para la compu */
 const menuHTML=(tit,opts,cur,a)=>`<h2>${esc(tit)}</h2><div class="mnu" role="radiogroup" aria-label="${esc(tit)}">${opts.map(o=>`<button class="opt${o.v===cur?' on':''}" role="radio" aria-checked="${o.v===cur}" data-a="${a}" data-p="${esc(o.v)}"><span>${esc(o.l)}</span>${o.v===cur?I('check'):''}</button>`).join('')}</div>`;
 ACT.menuCur=()=>modal(menuHTML('Moneda',[{v:'todo',l:'Todo'},{v:'usd',l:'USD'},{v:'ars',l:'ARS'}],S.cur,'curPick'));
 ACT.menuAcc=()=>modal(menuHTML('Cuenta',cuentas().map(c=>({v:c.n,l:c.n})),accN(),'accPick'));
+ACT.menuTienda=()=>modal(menuHTML('Tienda',[{v:'',l:'Todas'},...tabTiendas().map(t=>({v:t,l:t}))],tabTienda(),'tiendaPick'));
+ACT.tiendaPick=p=>{closeModal();S.tab.tienda=p;render()};
 ACT.curPick=p=>{closeModal();ACT.cur(p)};ACT.accPick=p=>{closeModal();ACT.acc(p)};
 ACT.acc=p=>{if(p===S.acc)return;S.acc=p;LS.set('acc',p);if(!vt(()=>render()))fadeView()};
 ACT.eye=(p)=>{if(p==='all'){document.body.classList.toggle('hide-all');LS.set('hideall',document.body.classList.contains('hide-all'));renderTop();return}

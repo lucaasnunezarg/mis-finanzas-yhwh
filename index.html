@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-uozSop0PPwvn7H4Lx3ABVm5q2xx28HA+JjaIU575zrM='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-s7GuJa8vHjxqYfm2ybpWFo3qQiBl7VyTdtfgf6qreEw='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -162,6 +162,7 @@ body.hide-all .amt,.hideme .amt{filter:blur(9px);user-select:none}
 .drow i.dot{width:10px;height:10px;margin:0}
 .hbl .hb{display:grid;grid-template-columns:minmax(70px,.9fr) minmax(0,2fr) auto 38px;gap:10px;align-items:center;margin:11px 0;font-size:13px}
 .hb small{text-align:right}
+.hb .d:has(.flag){display:flex;gap:6px;align-items:baseline;min-width:0;overflow-wrap:anywhere}.hb .d .flag{flex:none}
 div.bar{height:8px;border-radius:4px;background:#1a1a28;overflow:hidden}
 div.bar>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--blue),var(--lav));transform-origin:left;animation:grow .8s var(--ease) both}
 svg path.bar{transform-box:fill-box;transform-origin:50% 100%;animation:barg .6s var(--ease) both;animation-delay:calc(var(--i,0)*28ms);transition:filter .15s}
@@ -461,7 +462,7 @@ button,[role=button],.nv,.pb,.chk,.ib,.btn,.acc button,.tg button,a{touch-action
   .more::after{inset:-10px 0}
   .codewrap .btn::after{inset:-8px}
 }
-.flag{font-family:'Noto Color Emoji'}
+.flag{font-family:'Apple Color Emoji','Noto Color Emoji','Segoe UI Emoji',sans-serif}
 #f_p{font-family:Inter,'Noto Color Emoji',system-ui,sans-serif}
 </style></head><body>
 <div id="app"><aside id="side"></aside><main id="main"><header id="top"></header><div id="view" class="grid"></div></main></div>
@@ -1048,9 +1049,11 @@ W.heroI=()=>{const P=PD(),L=ingresosP(P),t=sumV(L,vIng);return `<div class="card
   <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap"><button class="btn bk" data-a="addIng">${I('plus')}Nuevo ingreso</button></div></div>`};
 function agrupar(L,campo,vacio,m){const by={};L.forEach(r=>{const k=r[campo]||vacio;by[k]=(by[k]||0)+vIng(r)[m]});return Object.entries(by).map(([n,v])=>({n,v})).sort((a,b)=>b.v-a.v)}
 function barList(items,m,empt){if(!items.length||items.every(i=>!i.v))return empty(empt);const mx=Math.max(...items.map(i=>i.v))||1,tot=items.reduce((s,i)=>s+i.v,0)||1;
-  return `<div class="hbl">${items.map(i=>`<div class="hb"><span class="d">${esc(i.n)}</span><div class="bar"><i style="width:${Math.max(2,i.v/mx*100)}%"></i></div><b>${AM(fmV(i.v,m))}</b><small>${Math.round(i.v/tot*100)}%</small></div>`).join('')}</div>`}
+  return `<div class="hbl">${items.map(i=>`<div class="hb"><span class="d">${i.h||''}${esc(i.n)}</span><div class="bar"><i style="width:${Math.max(2,i.v/mx*100)}%"></i></div><b>${AM(fmV(i.v,m))}</b><small>${Math.round(i.v/tot*100)}%</small></div>`).join('')}</div>`}
 W.porOferta=()=>{const L=ingresosP(PD()),m=fmCur();return `<div class="card">${hdr('Ingresos por oferta',eyeBtn('porOferta'))}${barList(agrupar(L,'oferta','Sin oferta',m),m,'Sin ingresos en este período')}</div>`};
-W.porMercado=()=>{const L=ingresosP(PD()),m=fmCur();return `<div class="card">${hdr('Ingresos por mercado',eyeBtn('porMercado'))}${barList(agrupar(L,'mercado','Sin mercado',m),m,'Sin ingresos en este período')}</div>`};
+W.porMercado=()=>{const L=ingresosP(PD()),m=fmCur();return `<div class="card">${hdr('Ingresos por mercado',eyeBtn('porMercado'))}${barList(agruparPais(L,m),m,'Sin ingresos en este período')}</div>`};
+/* por país: mismo país con código o nombre se junta (paisDe); bandera al lado del nombre */
+function agruparPais(L,m){const by={};L.forEach(r=>{const c=paisDe(r),k=c||String(r.mercado||'').trim();if(!by[k])by[k]={n:c?paisN(c):(k||'Sin mercado'),h:c?tstFlag(c):'',v:0};by[k].v+=vIng(r)[m]});return Object.values(by).sort((a,b)=>b.v-a.v)}
 W.mov=(full)=>{const L=ingresosP(PD());return `<div class="card">${hdr('Movimientos',addBtn('addIng','','Nuevo ingreso','wh'),'mov')}${L.length?`<div class="tb">${lim(L,full,8).map(rowIng).join('')}</div>${moreRow(L.length,8,'mov',full)}`:empty('Sin ingresos en este período',`<div style="margin-top:10px">${addBtn('addIng','','Cargar el primero','wh')}</div>`)}</div>`};
 W.diaI=()=>{const P=PD(),m=fmCur(),L=ingresosP(P),it=buckets(P).map(k=>{const v=L.filter(e=>e.fecha>=k.a&&e.fecha<=k.b).reduce((s,e)=>s+vIng(e)[m],0);return{label:k.label,v,tip:k.label+' · '+fmV(v,m)}});
   return `<div class="card">${hdr('Ingresos por día')}${it.every(x=>!x.v)?empty('Sin ingresos en este período'):chartBox('diaI',[P.from,P.to,m,it.map(x=>x.v)],(w,h)=>barsSvg(it,w,h),190)}</div>`};

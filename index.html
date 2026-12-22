@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-NNPC5LlhccUpBLXDQcLUX50XnulED6Z8+9A3WYmyyLk='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'sha256-yS36CTJumpubcoQTfdfbc922hF8d/wWQ1WZ9OtwtEH4='; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; connect-src 'self' https://script.google.com https://script.googleusercontent.com; manifest-src 'self'; worker-src 'self'; media-src 'none'; object-src 'none'; frame-src 'none'; base-uri 'none'; form-action 'none'">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Mis Finanzas YHWH</title>
@@ -475,8 +475,8 @@ button,[role=button],.nv,.pb,.chk,.ib,.btn,.acc button,.tg button,a{touch-action
 .dc .dx{font-size:12px;color:var(--mut2);margin-top:6px}
 .dc .dx small{display:block}
 .dc .chart{margin-top:auto;padding-top:14px}
-.dc.t-f{background:linear-gradient(180deg,rgba(255,138,154,.14),rgba(255,138,154,.03)),var(--card);border-color:rgba(255,138,154,.42)}
-.dc.t-g{background:linear-gradient(180deg,rgba(161,161,177,.11),rgba(161,161,177,.02)),var(--card);border-color:rgba(161,161,177,.32)}
+.dc.t-f{background:linear-gradient(180deg,rgba(161,161,177,.11),rgba(161,161,177,.02)),var(--card);border-color:rgba(161,161,177,.32)}
+.dc.t-g{background:linear-gradient(180deg,rgba(255,180,189,.12),rgba(255,180,189,.03)),var(--card);border-color:rgba(255,180,189,.38)}
 .dc.t-n{background:linear-gradient(180deg,rgba(46,230,166,.14),rgba(46,230,166,.03)),var(--card);border-color:rgba(46,230,166,.42)}
 .dc.t-n.neg{background:linear-gradient(180deg,rgba(255,138,154,.14),rgba(255,138,154,.03)),var(--card);border-color:rgba(255,138,154,.42)}
 .dc.t-n.neg .dm{color:var(--bad)}
@@ -529,6 +529,7 @@ svg rect.bar2:hover{filter:brightness(1.3)}
 }
 .card.hl .gav,.card.hl .gavc{color:#ffd37a}
 .wa.pos{color:var(--ok)}.wa.neg{color:var(--bad)}.wf .wl small{color:var(--mut2);margin-left:4px}.sep{height:1px;background:var(--bd,rgba(255,255,255,.1));margin:10px 0}
+.dc .dqd{margin-top:4px;font-size:13px;color:var(--txt)}.dc .dqd b{font-weight:800;color:#2ee6a6}
 </style></head><body>
 <div id="app"><aside id="side"></aside><main id="main"><header id="top"></header><div id="view" class="grid"></div></main></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><filter id="lum" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0.299 0.587 0.114 0 0"/></filter></svg>
@@ -1334,17 +1335,17 @@ const tabFilas=()=>tabFilasR(tabRange(),tstKey(tabTienda()));
 /* la cuenta del Tablero para un rango (R con from, to y gd) y una tienda: una sola vez por (rango, tienda) hasta que cambien los datos */
 const tabCalcR=(R,sel)=>memo('tc|'+R.from+'|'+R.to+'|'+R.gd+'|'+tstKey(sel)+'|'+dk('Ingresos'),()=>tabCalcR_(R,sel));
 const tabCalc=()=>tabCalcR(tabRange(),tabTienda());
-function tabCalcR_(R,sel){const sk=tstKey(sel);let F=0,N=0,vt=0,up=0;const cp={};
+function tabCalcR_(R,sel){const sk=tstKey(sel);let F=0,N=0,vt=0,up=0;const cp={},pp={};
   tabFilasR(R,sk).forEach(r=>{
     const mo=r.moneda||'USD',mes=mesDe(r),ta=tasaDe(r),b=conv(brutoDe(r),mo,mes,ta).usd,n=conv(netoIng(r),mo,mes,ta).usd;F+=b;N+=n;
-    const pn=PASARELA[String(r.origen||'').toLowerCase()];if(pn&&b-n>0)cp[pn]=(cp[pn]||0)+(b-n);
+    const pn=PASARELA[String(r.origen||'').toLowerCase()];if(pn&&b-n>0)cp[pn]=(cp[pn]||0)+(b-n);if(pn){const q=pp[pn]||(pp[pn]={n:0,b:0,t:0});q.n++;q.b+=b;q.t+=n}
     const o=String(r.oferta||'').trim().toLowerCase();if(o==='upsell'||o==='downsell'||/^order\s*bump$/.test(o))up++;else vt++});
   const tn=nrmA(sel),porC={};let g=0;
   (TAB.rows||[]).forEach(x=>{if(x.d<R.gd||x.d>R.to)return;if(sel&&(!tn||!nrmA(x.k).includes(tn)))return;g+=x.g;porC[x.c]=(porC[x.c]||0)+x.g});
   const com=Math.max(0,F-N),pr=F-g-com,first=tabFilasR(R,sk).reduce((m,r)=>!m||r.fecha<m?r.fecha:m,'');
-  return{R,first,F,N,vt,up,g,porC,cp,com,pr,roas:g>0?(F-com)/g:null,roasB:g>0?F/g:null,margen:F>0?pr/F:null,ticket:vt>0?F/vt:null,cpa:vt>0?g/vt:null}}
-/* el gasto de Meta que devolvió el servidor empieza en TAB.min: si el período (o su primera venta, en TOTAL) empieza antes, esas ventas no tienen su gasto y el profit y el ROAS salen inflados. No se inventa gasto: solo se avisa */
-const tabSinGasto=c=>{const R=c.R,ini=R.P.total?c.first:R.from;return TAB.ok&&TAB.min&&TAB.min>R.gd&&ini&&ini<TAB.min?TAB.min:''};
+  return{R,first,F,N,vt,up,g,porC,cp,pp,com,pr,roas:g>0?(F-com)/g:null,roasB:g>0?F/g:null,margen:F>0?pr/F:null,ticket:vt>0?F/vt:null,cpa:vt>0?g/vt:null}}
+/* el gasto de Meta que devolvió el servidor empieza en TAB.min: si la primera venta del período es anterior, esas ventas no tienen su gasto y el profit y el ROAS salen inflados. No se inventa gasto: solo se avisa */
+const tabSinGasto=c=>{const R=c.R,ini=c.first;return TAB.ok&&TAB.min&&TAB.min>R.gd&&ini&&ini<TAB.min?TAB.min:''};
 const fechaLarga=d=>d.slice(8)+'/'+d.slice(5,7)+'/'+d.slice(0,4);
 const gAvisoL=c=>{const f=tabSinGasto(c);return f?`<div class="sub gav">⚠ Gasto de Meta registrado desde el ${esc(fechaLarga(f))}: las ventas anteriores no tienen su gasto</div>`:''};
 const gAvisoC=c=>{const f=tabSinGasto(c);return f?` · <span class="gavc">sin gasto antes del ${esc(fmtFecha(f))}</span>`:''};
@@ -1380,24 +1381,24 @@ function glProj(lat,lon,p0,l0){const f=lat*RAD,l=(lon-l0)*RAD,f0=p0*RAD,cosc=Mat
 function glCentro(lst){let x=0,y=0,z=0;lst.forEach(p=>{const c=CENT[p.k];if(!c)return;const f=c[0]*RAD,l=c[1]*RAD;x+=p.n*Math.cos(f)*Math.cos(l);y+=p.n*Math.cos(f)*Math.sin(l);z+=p.n*Math.sin(f)});
   const n=Math.sqrt(x*x+y*y+z*z);return n<1e-6?[45,15]:[Math.asin(z/n)/RAD,Math.atan2(y,x)/RAD]}
 /* globo en un <canvas> (se dibuja en un cuadro de 300x300 y se escala): gira solo de oeste a este (una vuelta cada 40 s, inclinación fija de 20°), arranca centrado en el centro ponderado de las ventas.
-   Se pausa fuera de vista, con la pestaña oculta, en modo edición y con movimiento reducido (ahí queda quieto y centrado). El canvas no se reemplaza si los datos no cambiaron */
+   Se pausa fuera de vista, con la pestaña oculta y en modo edición. Gira aunque Windows tenga apagados los efectos de animación (Lucas, 21/12/2026: "si no se mueve no tiene sentido"). El canvas no se reemplaza si los datos no cambiaron */
 const GL={els:{},sz:{},cv:null,lst:[],lat:45,lon:15,vis:true,raf:0,last:null,t0:performance.now(),lt:0,off:{},io:null,rot:0,ul:0,ut:0,vl:0,vt:0,pn:null,dr:null,moved:false},GL_VUELTA=40000,GL_TILT=20;
-const glRun=()=>!!GL.cv&&GL.cv.isConnected&&GL.vis&&!document.hidden&&!S.edit&&!reduced();
-/* vista = giro solo (GL.rot) + lo que movió Lucas con el dedo o el mouse (GL.ul longitud, GL.ut inclinación, entre -60° y 60°). Con movimiento reducido no gira solo y queda centrado hasta que lo arrastra */
+const glRun=()=>!!GL.cv&&GL.cv.isConnected&&GL.vis&&!document.hidden&&!S.edit;
+/* vista = giro solo (GL.rot) + lo que movió Lucas con el dedo o el mouse (GL.ul longitud, GL.ut inclinación, entre -60° y 60°) */
 const glTilt=v=>Math.max(-60,Math.min(60,v));
-const glView=()=>reduced()?(GL.moved?[glTilt(GL.lat+GL.ut),GL.lon+GL.ul]:[GL.lat,GL.lon]):[glTilt(GL_TILT+GL.ut),GL.lon-GL.rot+GL.ul];
+const glView=()=>[glTilt(GL_TILT+GL.ut),GL.lon-GL.rot+GL.ul];
 /* avanza el giro, la inercia (frena en ~1 s) y deja todo listo para el cuadro */
 function glAvanza(now){const dt=GL.pn==null?0:Math.min(100,Math.max(0,now-GL.pn));GL.pn=now;if(!dt||GL.dr)return;
-  if(GL.vl||GL.vt){GL.ul+=GL.vl*dt;GL.ut=glTilt(GL.ut+GL.vt*dt+(reduced()?GL.lat:GL_TILT))-(reduced()?GL.lat:GL_TILT);const f=Math.exp(-dt/300);GL.vl*=f;GL.vt*=f;if(Math.abs(GL.vl)<4e-4)GL.vl=0;if(Math.abs(GL.vt)<4e-4)GL.vt=0}
-  if(!reduced())GL.rot+=dt/GL_VUELTA*360}
+  if(GL.vl||GL.vt){GL.ul+=GL.vl*dt;GL.ut=glTilt(GL.ut+GL.vt*dt+GL_TILT)-GL_TILT;const f=Math.exp(-dt/300);GL.vl*=f;GL.vt*=f;if(Math.abs(GL.vl)<4e-4)GL.vl=0;if(Math.abs(GL.vt)<4e-4)GL.vt=0}
+  GL.rot+=dt/GL_VUELTA*360}
 function glDrag(cv){const g=cv;
   const k=()=>57.3/Math.max(40,g.clientWidth*GLR/300);
   g.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'&&e.button!==0)return;GL.dr={id:e.pointerId,x:e.clientX,y:e.clientY,t:e.timeStamp};GL.vl=GL.vt=0;GL.pn=performance.now();try{g.setPointerCapture(e.pointerId)}catch(_){}g.classList.add('grab')});
   g.addEventListener('pointermove',e=>{const d=GL.dr;if(!d||d.id!==e.pointerId)return;const dx=e.clientX-d.x,dy=e.clientY-d.y,dt=Math.max(1,e.timeStamp-d.t),kk=k();GL.moved=true;
-    GL.ul-=dx*kk;GL.ut=glTilt(GL.ut+(reduced()?GL.lat:GL_TILT)+dy*kk)-(reduced()?GL.lat:GL_TILT);
+    GL.ul-=dx*kk;GL.ut=glTilt(GL.ut+GL_TILT+dy*kk)-GL_TILT;
     const a=.5;GL.vl=GL.vl*(1-a)+(-dx*kk/dt)*a;GL.vt=GL.vt*(1-a)+(dy*kk/dt)*a;d.x=e.clientX;d.y=e.clientY;d.t=e.timeStamp;d.m=e.timeStamp;glDraw(performance.now())});
   const fin=e=>{const d=GL.dr;if(!d||d.id!==e.pointerId)return;try{g.releasePointerCapture(e.pointerId)}catch(_){}g.classList.remove('grab');
-    if(e.type==='pointercancel'||reduced()||e.timeStamp-(d.m||0)>90){GL.vl=GL.vt=0}GL.dr=null;GL.pn=performance.now();glKick()};
+    if(e.type==='pointercancel'||e.timeStamp-(d.m||0)>90){GL.vl=GL.vt=0}GL.dr=null;GL.pn=performance.now();glKick()};
   g.addEventListener('pointerup',fin);g.addEventListener('pointercancel',fin)}
 const GL_COL={lav:'#8c8cff',blue2:'#3b3af0',bd2:'#34348f'};
 function glDraw(now){const cv=GL.cv;if(!cv||!cv.isConnected)return;const w=GL.w||(GL.w=cv.clientWidth);if(!w)return;
@@ -1425,7 +1426,7 @@ function glDraw(now){const cv=GL.cv;if(!cv||!cv.isConnected)return;const w=GL.w|
     ctx.fill();ctx.restore()}
   /* países con ventas: punto y cartel (hasta 6, sin pisarse); los del lado de atrás no se dibujan */
   const vis=GL.lst.filter(p=>CENT[p.k]).map(p=>({...p,...glProj(CENT[p.k][0],CENT[p.k][1],p0,l0)})).filter(p=>p.v),dots=[],labs=[],placed=[];
-  const pul=reduced()?.5:.5+.5*Math.sin(now/3000*2*Math.PI);/* halo que late despacio (cada 3 s); quieto con movimiento reducido */
+  const pul=.5+.5*Math.sin(now/3000*2*Math.PI);/* halo que late despacio (cada 3 s); quieto con movimiento reducido */
   vis.forEach(p=>{const a=Math.min(1,(p.c-.02)/.18);dots.push({k:p.k,x:p.x,y:p.y,a,col:p.col});ctx.fillStyle=p.col;
     ctx.globalAlpha=a*(.14+.16*pul);ctx.beginPath();ctx.arc(p.x,p.y,8+4*pul,0,7);ctx.fill();ctx.globalAlpha=a;ctx.beginPath();ctx.arc(p.x,p.y,3.8,0,7);ctx.fill();
     ctx.fillStyle='#fff';ctx.globalAlpha=a*.8;ctx.beginPath();ctx.arc(p.x-.9,p.y-.9,1.2,0,7);ctx.fill()});
@@ -1480,7 +1481,7 @@ function tabSerie(){const R=tabRange(),sel=tabTienda();return memo('ts|'+R.from+
   const tn=nrmA(sel);(TAB.rows||[]).forEach(x=>{if(sel&&(!tn||!nrmA(x.k).includes(tn)))return;const i=at(x.d);if(i>=0)G[i]+=x.g});
   let acc=0;const N=F.map((f,i)=>acc+=f-C[i]-G[i]);
   return{bk,F,G,N}})}
-const DC_COL={f:'#ff8a9a',g:'#a1a1b1',n:'#2ee6a6'};
+const DC_COL={f:'#a1a1b1',g:'#ffb4bd',n:'#2ee6a6'};
 function dcBars(vals,bk,w,h,col){const n=vals.length,m=Math.max(1e-9,...vals),pad=4,top=6,bot=18,slot=(w-pad*2)/n,bw=Math.max(2,Math.min(slot*.62,34)),every=Math.ceil(n/Math.max(1,Math.floor((w-pad*2)/44)));
   let o=`<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" role="img">`;
   vals.forEach((v,k)=>{const x=pad+slot*(k+.5)-bw/2,bh=v>0?Math.max(2,(h-top-bot)*v/m):0;
@@ -1500,7 +1501,7 @@ function dcChg(cur,prev,costo,vs){if(prev==null||!Number.isFinite(prev)||!(Math.
 W.dTres=()=>{const c=tabCalc(),R=c.R,P=R.P,sel=tabTienda(),pv=R.prev?tabCalcR(R.prev,sel):null,pg=pv&&R.prev.ok&&TAB.ok?pv:null,S_=tabSerie(),
   card=(cls,id,tit,big,chg,txt,chart,extra)=>`<div class="card dc ${cls}" data-dc="${id}"><div class="ch"><span class="t">${tit}</span>${extra||''}</div><div class="dm">${big}</div><div class="dchg">${chg}</div><div class="dx">${txt}</div>${chart}</div>`;
   return `<div class="dtres">${
-   card('t-f','fact',heroTitle('FACTURADO',P),AM(usd(c.F)),dcChg(c.F,pv&&pv.F),'Facturación sin descontar comisiones ni gastos',chartBox('dcF',S_.F,(w,h)=>dcBars(S_.F,S_.bk,w,h,DC_COL.f),120),eyeBtn('all'))}${
+   card('t-f','fact',heroTitle('FACTURADO',P),AM(usd(c.F)),dcChg(c.F,pv&&pv.F),'Facturación sin descontar comisiones ni gastos<div class="dqd" data-k="quedo">Sin comisiones te quedó <b>'+AM(usd(c.F-c.com))+'</b></div>',chartBox('dcF',S_.F,(w,h)=>dcBars(S_.F,S_.bk,w,h,DC_COL.f),120),eyeBtn('all'))}${
    card('t-g','gasto',heroTitle('GASTO EN META',P),AM(usd(c.g)),dcChg(c.g,pg&&pg.g,1),'Inversión publicitaria en Meta Ads'+tabAviso(),chartBox('dcG',S_.G,(w,h)=>dcBars(S_.G,S_.bk,w,h,DC_COL.g),120))}${
    card('t-n'+(c.pr<0?' neg':''),'neto',heroTitle('RESULTADO NETO',P),AM(usd(c.pr)),dcChg(c.pr,pg&&pg.pr),'Profit neto descontando comisiones y publicidad'+(tabSinGasto(c)?'<small class="gavc">sin gasto antes del '+esc(fmtFecha(tabSinGasto(c)))+'</small>':''),chartBox('dcN',S_.N,(w,h)=>dcLine(S_.N,S_.bk,w,h,c.pr<0?'#ff8a9a':DC_COL.n),120))}</div>`};
 /* ventas en vivo: las últimas 12 del período (fecha descendente, después número de pedido descendente, después el orden de la planilla). Sin hora guardada se muestra hoy, ayer o la fecha */
@@ -1514,7 +1515,7 @@ function vvFila(r){const pa=paisDe(r),u=conv(brutoDe(r),r.moneda||'USD',mesDe(r)
   return `<div class="vv${vvEs(r)?' up':''}" data-vv="${esc(r.id)}"><span class="vf">${pa?tstFlag(pa)||'':''}</span><span class="vm"><b>${esc(vvTit(r))}</b><small>1 artículo de ${esc(ofertaDe(r))}</small></span><span class="va"><b>${AM(usd(u))}</b><small>${esc(vvCuando(r.fecha))}</small></span></div>`}
 W.dPanel=()=>{const c=tabCalc(),R=c.R,P=R.P,PC=paisCalc(),L=vvLista(),
   kp=(k,l,v,sub)=>`<div class="dk" data-k="${k}"><small>${l}</small><b>${v}</b>${sub?`<span>${sub}</span>`:''}</div>`,
-  pas=Object.keys(c.cp).sort((a,b)=>c.cp[b]-c.cp[a]).map(k=>`<div class="tr" data-pas="${esc(k)}" style="--c:1fr auto"><span class="d sm2">${esc(k)}</span><span class="r">${AM(usd(c.cp[k]))}</span></div>`).join('');
+  pas=Object.keys(c.cp).sort((a,b)=>c.cp[b]-c.cp[a]).map(k=>{const q=c.pp[k]||{n:0,b:0,t:0};return `<div class="tr" data-pas="${esc(k)}" style="--c:minmax(0,1fr) auto"><span class="d2"><span class="d sm2">${esc(k)}</span><span class="d sm2">${q.n} ${q.n===1?'venta':'ventas'} · entró ${AM(usd(q.t))} de ${AM(usd(q.b))}</span></span><span class="r">− ${AM(usd(c.cp[k]))}</span></div>`}).join('');
   let ayer='';
   if(S.per&&S.per.k==='H'){const y=addDays(todayISO(),-1),cy=tabCalcR({from:y,to:y,gd:y},tabTienda());
     ayer=`<div class="dk dky" data-k="ayer"><small>Ayer (día completo)</small><b>${AM(usd(cy.F))}</b><span>${cy.vt} ${cy.vt===1?'venta':'ventas'}</span>${dcChg(c.F,cy.F,0,'hoy vs ayer completo')}</div>`}
@@ -1522,7 +1523,7 @@ W.dPanel=()=>{const c=tabCalc(),R=c.R,P=R.P,PC=paisCalc(),L=vvLista(),
    <small>Todas las cuentas · USD${R.corta&&!tabSinGasto(c)?' · gasto desde '+esc(fechaCorta(R.gd)):''}</small>${gAvisoL(c)}
    <div class="dk0" data-k="roas"><small>ROAS real</small><div class="dm">${c.roas==null?'—':nf2.format(c.roas)}</div><div class="dx">ROAS bruto ${c.roasB==null?'—':nf2.format(c.roasB)}${gAvisoC(c).replace(' · ','<br>')}</div><div style="margin-top:6px">${c.roas==null?'':c.roas>=1?'<span class="chip ok">rentable</span>':'<span class="chip r">a pérdida</span>'}</div></div>
    <div class="dkg">${kp('ticket','Ticket promedio',c.ticket==null?'—':AM(usd(c.ticket)),'por venta')}${kp('ventas','Ventas',c.vt,'+'+c.up+' upsell'+(c.up===1?'':'s'))}${kp('cpa','CPA',c.cpa==null?'—':AM(usd(c.cpa)),'gasto / ventas')}${kp('com','Comisiones',AM(usd(c.com)),'de la facturación')}${ayer}</div>
-   ${pas?`<div class="tb dpas">${pas}</div>`:''}</div>
+   ${pas?`<div class="tb dpas"><small>Comisión por pasarela</small>${pas}</div>`:''}</div>
    <div class="card">${hdr('Ventas por país')}<small>${paisSub(PC)}</small>${paisTarjetas(PC)}</div></div>
    <div class="card dgl"><div class="ch"><span class="t">Mapa de ventas</span></div>${paisGlobo(PC)}</div>
    <div class="card dvivo"><div class="ch"><span class="t"><i class="live"></i>VENTAS EN VIVO</span></div>${L.length?`<div class="vvl"><div class="vvi">${L.map(vvFila).join('')}</div></div>`:empty('Sin ventas en este período')}</div></div>`};
